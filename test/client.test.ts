@@ -1,5 +1,6 @@
 import {
   ApiError,
+  CannotMerge,
   CapabilityNotSupported,
   ConnectionError,
   Inboxapp,
@@ -71,12 +72,20 @@ describe("requests", () => {
   it("keeps null in a PATCH body and drops undefined", async () => {
     const mock = mockFetch({ body: { id: "c1" } });
 
-    await client(mock).contacts.update({ contactId: "c1", notes: null, status: undefined });
+    const phones = { add: ["+14155550123"] };
+    const socials = { remove: [{ kind: "github", handle: "jane" }] };
+    await client(mock).contacts.update({
+      contactId: "c1",
+      notes: null,
+      status: undefined,
+      phones,
+      socials,
+    });
 
     expect(mock.requests[0]).toMatchObject({
       method: "PATCH",
       url: `${BASE}/contacts/c1`,
-      body: { notes: null },
+      body: { notes: null, phones, socials },
     });
   });
 
@@ -106,6 +115,62 @@ describe("requests", () => {
       url: "http://127.0.0.1:3000/api/v2/platforms",
       headers: { "x-trace": "abc" },
     });
+  });
+});
+
+describe("contact merges", () => {
+  it("keeps filters across an empty suggestion page and sends the reviewed contacts", async () => {
+    const suggestion = { id: "s1", contactIds: ["a", "b", "c"] };
+    const accepted = { suggestionId: "s1", decision: "merge" };
+    const mock = mockFetch(
+      { body: { data: [], nextCursor: "more" } },
+      { body: { data: [suggestion], nextCursor: null } },
+      { status: 202, body: accepted },
+    );
+    const { contacts } = client(mock);
+    const items = contacts.listSuggestions.items({ kind: "email", expand: ["contacts"] });
+    for await (const { id, contactIds } of items) {
+      const result = await contacts.decideSuggestion({
+        suggestionId: id,
+        contactIds,
+        decision: "merge",
+        keep: "a",
+        leaveOut: ["c"],
+        idempotencyKey: "review-1",
+      });
+      expect(result).toEqual(accepted);
+    }
+
+    const url = `${BASE}/contacts/suggestions?kind=email&expand=contacts`;
+    expect(mock.requests.map((request) => request.url)).toEqual([
+      url,
+      `${url}&cursor=more`,
+      `${BASE}/contacts/suggestions/decide`,
+    ]);
+    expect(mock.requests[2]).toMatchObject({
+      method: "POST",
+      headers: { "idempotency-key": "review-1" },
+      body: { ...accepted, contactIds: suggestion.contactIds, keep: "a", leaveOut: ["c"] },
+    });
+  });
+
+  it.each([
+    [409, "invalidGroup"],
+    [422, "tooFew"],
+  ] as const)("preserves the status and reason for %i cannotMerge", async (status, reason) => {
+    const mock = mockFetch({ status, body: errorBody("cannotMerge", { reason }) });
+    const error = await client(mock)
+      .contacts.decideSuggestion({
+        suggestionId: "s1",
+        contactIds: ["a", "b"],
+        decision: "merge",
+        idempotencyKey: "review-1",
+      })
+      .catch((caught: unknown) => caught);
+
+    expect(error).toBeInstanceOf(CannotMerge);
+    expect(error).toMatchObject({ status, details: { reason } });
+    expect(mock.requests).toHaveLength(1);
   });
 });
 
@@ -284,6 +349,43 @@ describe("retries", () => {
 
     await expect(send(client(mock), "key-1")).resolves.toMatchObject({ httpStatus: 201 });
     expect(mock.requests).toHaveLength(2);
+  });
+
+  it("replays a keyed direct merge with the same destination and ordered sources", async () => {
+    const merge = { contactId: "keep", contactIds: ["b", "a"] };
+    const mock = mockFetch(internal, { status: 202, body: merge });
+    await expect(
+      client(mock).contacts.merge({ ...merge, idempotencyKey: "merge-1" }),
+    ).resolves.toEqual(merge);
+
+    expect(mock.requests).toHaveLength(2);
+    expect(mock.requests[0]).toEqual(mock.requests[1]);
+    expect(mock.requests[0]).toMatchObject({
+      method: "POST",
+      url: `${BASE}/contacts/keep/merge`,
+      headers: { "idempotency-key": "merge-1" },
+      body: { contactIds: ["b", "a"] },
+    });
+  });
+
+  it("only retries profile unlinks with a key after a server error", async () => {
+    const input = { contactId: "c1", profileId: "p1" };
+    const split = { contact: { id: "c1" }, unlinked: { id: "c2" } };
+    const mock = mockFetch(internal, internal, { body: split });
+    const { contacts } = client(mock);
+
+    await expect(contacts.unlinkProfile(input)).rejects.toMatchObject({ code: "internal" });
+    expect(mock.requests).toHaveLength(1);
+    await expect(contacts.unlinkProfile({ ...input, idempotencyKey: "split-1" })).resolves.toEqual(
+      split,
+    );
+    expect(mock.requests[1]).toEqual(mock.requests[2]);
+    expect(mock.requests[2]).toMatchObject({
+      method: "DELETE",
+      url: `${BASE}/contacts/c1/profiles/p1`,
+      headers: { "idempotency-key": "split-1" },
+      body: undefined,
+    });
   });
 
   it("never repeats sendUnconfirmed", async () => {

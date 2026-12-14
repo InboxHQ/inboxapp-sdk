@@ -22,6 +22,7 @@ export type Category =
   | typeof ParseError;
 
 const categoriesKey = "@inboxapp/sdk/error/categories";
+const categoryByStatusKey = "@inboxapp/sdk/error/categoryByStatus";
 const retryableKey = "@inboxapp/sdk/error/retryable";
 
 type Constructor = { new (...args: any[]): any };
@@ -37,6 +38,14 @@ export const withCategory =
       ...existing,
       ...Object.fromEntries(categories.map((category) => [category, true])),
     };
+    return cls;
+  };
+
+/** Some API codes describe different failures depending on the response status. */
+export const withCategoryByStatus =
+  (categories: Readonly<Record<number, Category>>) =>
+  <C extends Constructor>(cls: C): C => {
+    cls.prototype[categoryByStatusKey] = categories;
     return cls;
   };
 
@@ -57,10 +66,14 @@ export const withServerError = withCategory(ServerError);
 export const withThrottlingError = withCategory(ThrottlingError);
 export const withParseError = withCategory(ParseError);
 
-export const hasCategory = (error: unknown, category: Category): boolean =>
-  typeof error === "object" &&
-  error !== null &&
-  (error as Record<string, any>)[categoriesKey]?.[category] === true;
+export function hasCategory(error: unknown, category: Category): boolean {
+  if (typeof error !== "object" || error === null) return false;
+  const tagged = error as Record<string, any>;
+  return (
+    tagged[categoriesKey]?.[category] === true ||
+    tagged[categoryByStatusKey]?.[tagged.status] === category
+  );
+}
 
 /** Whether repeating the call could succeed, and whether the failed call was processed at all. */
 export function retryability(error: unknown): Retryability | undefined {

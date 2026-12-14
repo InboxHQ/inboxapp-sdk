@@ -5,6 +5,7 @@ import {
   sign,
   verifySignature,
   WebhookSignatureError,
+  webhookEventTypes,
 } from "@inboxapp/sdk/webhooks";
 import { describe, expect, it } from "vitest";
 
@@ -61,6 +62,20 @@ describe("webhook signatures", () => {
     await expect(
       verifySignature(payload, await header(), secret, { now: late, tolerance: 600 }),
     ).resolves.toBeUndefined();
+  });
+
+  it("exposes the surviving contact on a signed deletion event", async () => {
+    const body = JSON.stringify({
+      ...JSON.parse(payload),
+      type: "contact.deleted",
+      object: { type: "contact", id: "old", url: "/contacts/old" },
+      data: { mergedInto: "kept" },
+    });
+    const event = await constructEvent(body, await header(body), secret, { now });
+
+    expect(webhookEventTypes).toContain(event.type);
+    if (!isEvent(event, "contact.deleted")) throw new Error("expected contact.deleted");
+    expect(event.data.mergedInto).toBe("kept");
   });
 
   it("parses a verified body into a typed event", async () => {

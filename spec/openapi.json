@@ -51,6 +51,16 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceLocked"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too Many Requests",
             "content": {
@@ -113,6 +123,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceLocked"
                 }
               }
             }
@@ -210,6 +230,16 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceLocked"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too Many Requests",
             "content": {
@@ -280,6 +310,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceLocked"
                 }
               }
             }
@@ -418,7 +458,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlatformNotAvailable"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlatformNotAvailable"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WorkspaceLocked"
+                    }
+                  ]
                 }
               }
             }
@@ -502,7 +549,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlatformNotAvailable"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlatformNotAvailable"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WorkspaceLocked"
+                    }
+                  ]
                 }
               }
             }
@@ -604,7 +658,7 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "enum": ["status", "tags", "assignee"]
+                "enum": ["status", "tags", "assignee", "suggestions"]
               },
               "description": "Related resources to embed next to their ID field, one path per key, at most 4.",
               "maxItems": 4
@@ -680,7 +734,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlatformNotAvailable"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlatformNotAvailable"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WorkspaceLocked"
+                    }
+                  ]
                 }
               }
             }
@@ -704,6 +765,16 @@
                 }
               }
             }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchUnavailable"
+                }
+              }
+            }
           }
         },
         "description": "Finds contacts by the platform identity of one of their profiles: a `platform` with `platformId` or `username`.",
@@ -711,6 +782,322 @@
         "x-mcp-hints": {
           "openWorldHint": true
         }
+      }
+    },
+    "/contacts/suggestions": {
+      "get": {
+        "tags": ["Contacts"],
+        "operationId": "contacts.listSuggestions",
+        "parameters": [
+          {
+            "name": "kind",
+            "in": "query",
+            "schema": {
+              "$ref": "#/components/schemas/SuggestionKind",
+              "description": "Only suggestions of this kind."
+            },
+            "required": false
+          },
+          {
+            "name": "expand",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": ["contacts"]
+                  }
+                ]
+              },
+              "description": "Related resources to embed next to their ID field, one path per key, at most 4.",
+              "maxItems": 4
+            },
+            "required": false
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "Page size, from 1 to 100. Defaults to 50."
+            },
+            "required": false
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "The previous page's `nextCursor`. Opaque, and valid only with the filters it was issued for."
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidCursor"
+                    },
+                    {
+                      "$ref": "#/components/schemas/InvalidRequest"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceLocked"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Internal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchUnavailable"
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists the team's merge suggestions: contacts that are probably the same person, as Possible duplicates shows them. Suggestions too large to review, those with a bot contact, and those with a contact on a platform unavailable to the team are left out.\n\nStrongest `kind` first, as Possible duplicates orders its sections. A page can hold fewer than `limit` suggestions, even none, and still have a `nextCursor`: read until it is `null`. While suggestions are rebuilt, one can repeat on a later page or be missed until the next pass, so key them by `id`. A cursor read before Inboxapp rebuilds its search index fails with `invalidCursor`: start again from the first page.\n\n`expand=contacts` embeds each suggestion's contacts, at most 1,000 a page: a page ends before the suggestion that would take it past 1,000.",
+        "summary": "List suggestions",
+        "x-mcp-hints": {
+          "openWorldHint": true
+        },
+        "x-mcp-defaults": {
+          "expand": ["contacts"],
+          "limit": 10
+        }
+      }
+    },
+    "/contacts/suggestions/decide": {
+      "post": {
+        "tags": ["Contacts"],
+        "operationId": "contacts.decideSuggestion",
+        "parameters": [
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[\\x20-\\x7E]+$",
+              "description": "Makes retries safe: a retry with the same key and body replays an accepted decision and never decides twice. A refused request can be tried again with the same key. Scoped to the team and the body, so the same key with a different body is a new decision. A dismissal is remembered for about 25 hours.",
+              "examples": ["dedupe-run-42"]
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SuggestionDecided"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceLocked"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SuggestionNotFound"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ContactNotFound"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/SuggestionChanged"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MergeBusy"
+                    },
+                    {
+                      "$ref": "#/components/schemas/MergeRefused"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/InvalidChoice"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CannotMerge"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Internal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchUnavailable"
+                }
+              }
+            }
+          }
+        },
+        "description": "Merges a suggestion's contacts, or dismisses it, as Possible duplicates does. Name every contact of the suggestion in `contactIds` as you read it. The request compares them with the suggestion's contacts now, then checks its open matches once it holds their locks: when the contacts differ, or one joins, leaves or matches again while the request runs, nothing changes and the request fails with `suggestionChanged`, so read the suggestion again before you retry. A change since your read that leaves the same contacts isn't caught, even when it changes the `kind`. A suggestion is unlisted until the next rebuild settles a change to its contacts, so a `suggestionNotFound` right after a read can clear when you read it again.\n\n`merge` merges the contacts, and this API can't undo it: their profiles, tags and other CRM state move to the one kept, and the others are deleted. `keep`, `leaveOut` and `replace` change what merges, as Keep, Leave out and Replace… do. A merge is accepted at once and lands in the background, so a contact already in a merge that hasn't landed fails with `mergeBusy`.\n\n`dismiss` records that the contacts aren't the same person: every match among them is dismissed and isn't suggested again, and this API can't undo it.\n\n`202` once the decision is accepted. The optional `Idempotency-Key` header makes a retry safe: the same key and body replay an accepted decision and never decide twice, and a refused request can be tried again. The key is scoped to its body, so the same key with a different body is a new decision, never `idempotencyKeyReused`.",
+        "summary": "Decide suggestion",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SuggestionDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-mcp-hints": {
+          "destructiveHint": true
+        },
+        "x-mcp-strict": true
       }
     },
     "/contacts/{contactId}": {
@@ -733,7 +1120,7 @@
               "type": "array",
               "items": {
                 "type": "string",
-                "enum": ["status", "tags", "assignee"]
+                "enum": ["status", "tags", "assignee", "suggestions"]
               },
               "description": "Related resources to embed next to their ID field, one path per key, at most 4.",
               "maxItems": 4
@@ -782,7 +1169,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlatformNotAvailable"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlatformNotAvailable"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WorkspaceLocked"
+                    }
+                  ]
                 }
               }
             }
@@ -813,6 +1207,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Internal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SearchUnavailable"
                 }
               }
             }
@@ -934,6 +1338,495 @@
         "x-mcp-hints": {
           "destructiveHint": true
         }
+      }
+    },
+    "/contacts/{contactId}/merge": {
+      "post": {
+        "tags": ["Contacts"],
+        "operationId": "contacts.merge",
+        "parameters": [
+          {
+            "name": "contactId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/Cuid2",
+              "description": "The contact that's kept. `contactIds` merge into it."
+            },
+            "required": true
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[\\x20-\\x7E]+$",
+              "description": "Makes retries safe: a retry with the same key and body replays an accepted merge and never merges twice. A refused attempt can be tried again with the same key. Scoped to the team and the body.",
+              "examples": ["crm-dedupe-4821"]
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MergeAccepted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceLocked"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactNotFound"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MergeBusy"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SameContact"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Internal"
+                }
+              }
+            }
+          }
+        },
+        "description": "Merges `contactIds` into the contact `contactId` names, which is kept: their profiles, tags and other CRM state move to it, and they are deleted. It merges whether or not they're suggested as the same person, and this API can't undo it.\n\n`202` once the merge is accepted. It lands in the background, so a contact already in a merge that hasn't landed fails with `mergeBusy`. The contacts merged away send `contact.deleted` with `mergedInto`, and the kept one sends `contact.updated.*` for the status, tags, assignee, valuation, notes, phone numbers and profiles it gained, or one `contact.updated` to a webhook subscribed to it; custom attributes send none. `.phoneNumbers` covers the numbers members added that it carried over, and a moved profile that publishes a phone number sends `.profiles`.\n\nThe optional `Idempotency-Key` header makes a retry safe: the same key and body replay an accepted merge and never merge twice, and a refused attempt can be tried again.",
+        "summary": "Merge contacts",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactMerge"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-mcp-hints": {
+          "destructiveHint": true
+        },
+        "x-mcp-strict": true
+      }
+    },
+    "/contacts/{contactId}/profiles": {
+      "post": {
+        "tags": ["Contacts"],
+        "operationId": "contacts.linkProfile",
+        "parameters": [
+          {
+            "name": "contactId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/Cuid2"
+            },
+            "required": true
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Contact"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlatformNotAvailable"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PlanRequired"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WorkspaceLocked"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ContactNotFound"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProfileNotFound"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProfileOnAnotherContact"
+                    },
+                    {
+                      "$ref": "#/components/schemas/AccountLinkDisconnected"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IntegrationSetupRequired"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/NoAccountLink"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CapabilityNotSupported"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ProfileLookupRateLimited"
+                    },
+                    {
+                      "$ref": "#/components/schemas/PlatformRateLimited"
+                    },
+                    {
+                      "$ref": "#/components/schemas/RateLimited"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Internal"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Bad Gateway",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformUnavailable"
+                }
+              }
+            }
+          }
+        },
+        "description": "Adds a person's profile to the contact, as adding a profile does in the app, and answers the contact. Name the profile by `profileId` alone, or by `platform` and `username` together, never both. A profile already on the contact changes nothing. A profile on another of the team's contacts stays there and fails with `profileOnAnotherContact`: to put the two together, merge them with `POST /contacts/{contactId}/merge`.\n\nA `username`, and a `profileId` none of the team's contacts holds, need the Advanced API add-on, and an active account link on its platform that can look people up (else `noAccountLink`). A `username` is always looked up live through that account link, since a username can move to someone else: it needs looking up people enabled for the team (else `capabilityNotSupported`), and each lookup spends the team's limit of 20 lookups per minute, 300 per hour and 1500 per day, and the account link's 20 calls to the platform per minute, 300 per hour and 1500 per day, shared with Look up people. A `profileId` spends neither.\n\nThe contact sends `contact.updated.profiles` (or `contact.updated`, to a webhook subscribed to it) when the profile joins it, and nothing when it was already there.",
+        "summary": "Link profile to contact",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileLink"
+              }
+            }
+          },
+          "required": true
+        },
+        "x-mcp-hints": {
+          "openWorldHint": true
+        },
+        "x-mcp-strict": true
+      }
+    },
+    "/contacts/{contactId}/profiles/{profileId}": {
+      "delete": {
+        "tags": ["Contacts"],
+        "operationId": "contacts.unlinkProfile",
+        "parameters": [
+          {
+            "name": "contactId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/Cuid2"
+            },
+            "required": true
+          },
+          {
+            "name": "profileId",
+            "in": "path",
+            "schema": {
+              "$ref": "#/components/schemas/Cuid2"
+            },
+            "required": true
+          },
+          {
+            "name": "idempotency-key",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "pattern": "^[\\x20-\\x7E]+$",
+              "description": "Names the new contact, so a retry with the same key answers with the contact the first request made and never unlinks twice. Scoped to the team and the path's contact and profile.",
+              "examples": ["crm-split-4821"]
+            },
+            "required": false
+          }
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileUnlinked"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InvalidRequest"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Unauthorized",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlatformNotAvailable"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WorkspaceLocked"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/ContactNotFound"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProfileNotLinked"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Unprocessable Entity",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/LastProfile"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LastVisibleProfile"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ProfileHidden"
+                    },
+                    {
+                      "$ref": "#/components/schemas/IdempotencyKeyReused"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateLimited"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Internal"
+                }
+              }
+            }
+          }
+        },
+        "description": "Moves one of the contact's profiles to a new contact of its own, as Unlink does in the app, and answers both. The contact keeps its CRM state, and the new contact starts with none. The two aren't suggested as the same person again.\n\nA contact keeps at least one profile your team can see: unlinking its only profile fails with `lastProfile`, and one whose contact would be left with only bots or profiles on platforms your team can't use fails with `lastVisibleProfile`. A bot profile fails with `profileHidden`, since its own contact couldn't be shown, and a profile on a platform your team can't use fails with `platformNotAvailable`.\n\nThe new contact sends `contact.created`, and both send `contact.updated.profiles` (or `contact.updated`, to a webhook subscribed to it). The optional `Idempotency-Key` header names the new contact, scoped to the team and the path. A retry with the same key answers with the contact the first request made, and never unlinks twice, while that contact still holds the profile. Once that contact is merged back into the one it came from, the key fails with `idempotencyKeyReused`, and once the contact you unlinked from is merged away, a retry fails with `404`.",
+        "summary": "Unlink profile from contact"
       }
     },
     "/contacts/{contactId}/tags/{tagRef}": {
@@ -1266,6 +2159,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/PlanRequired"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WorkspaceLocked"
                     }
                   ]
                 }
@@ -1361,7 +2257,8 @@
         "summary": "Search people",
         "x-mcp-hints": {
           "openWorldHint": true
-        }
+        },
+        "x-mcp-hidden": ["enrich"]
       }
     },
     "/threads": {
@@ -1620,6 +2517,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/PlatformNotAvailable"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WorkspaceLocked"
                     }
                   ]
                 }
@@ -1904,6 +2804,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/PlatformNotAvailable"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WorkspaceLocked"
                     }
                   ]
                 }
@@ -2153,6 +3056,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/PlatformNotAvailable"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WorkspaceLocked"
                     }
                   ]
                 }
@@ -2276,7 +3182,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlatformNotAvailable"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlatformNotAvailable"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WorkspaceLocked"
+                    }
+                  ]
                 }
               }
             }
@@ -2743,6 +3656,16 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceLocked"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too Many Requests",
             "content": {
@@ -2880,7 +3803,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlatformNotAvailable"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlatformNotAvailable"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WorkspaceLocked"
+                    }
+                  ]
                 }
               }
             }
@@ -2997,7 +3927,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlatformNotAvailable"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlatformNotAvailable"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WorkspaceLocked"
+                    }
+                  ]
                 }
               }
             }
@@ -3218,6 +4155,7 @@
           "required": true
         },
         "x-mcp-hints": {
+          "destructiveHint": true,
           "openWorldHint": true
         }
       },
@@ -3688,7 +4626,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlatformNotAvailable"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlatformNotAvailable"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WorkspaceLocked"
+                    }
+                  ]
                 }
               }
             }
@@ -4175,7 +5120,14 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PlatformNotAvailable"
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/PlatformNotAvailable"
+                    },
+                    {
+                      "$ref": "#/components/schemas/WorkspaceLocked"
+                    }
+                  ]
                 }
               }
             }
@@ -4502,6 +5454,16 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceLocked"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too Many Requests",
             "content": {
@@ -4676,6 +5638,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceLocked"
                 }
               }
             }
@@ -4955,6 +5927,16 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceLocked"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too Many Requests",
             "content": {
@@ -5119,6 +6101,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Unauthorized"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceLocked"
                 }
               }
             }
@@ -5400,6 +6392,16 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceLocked"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too Many Requests",
             "content": {
@@ -5484,7 +6486,18 @@
                   "connectionRequest.sent",
                   "connectionRequest.accepted",
                   "connectionRequest.withdrawn",
-                  "follower.created"
+                  "follower.created",
+                  "contact.created",
+                  "contact.deleted",
+                  "contact.updated",
+                  "contact.updated.status",
+                  "contact.updated.tags",
+                  "contact.updated.phoneNumbers",
+                  "contact.updated.profiles",
+                  "contact.updated.assignee",
+                  "contact.updated.valuation",
+                  "contact.updated.notes",
+                  "contact.updated.suggestions"
                 ]
               },
               "description": "Only these event types. Repeat the key to match any of several."
@@ -5539,6 +6552,16 @@
               }
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WorkspaceLocked"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Too Many Requests",
             "content": {
@@ -5567,6 +6590,26 @@
   },
   "components": {
     "schemas": {
+      "WorkspaceLocked": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["workspaceLocked"]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "null"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": ["code", "message", "details", "requestId"],
+        "additionalProperties": false
+      },
       "Unauthorized": {
         "type": "object",
         "properties": {
@@ -5816,6 +6859,39 @@
                 },
                 {
                   "$ref": "#/components/schemas/FollowerCreatedEvent"
+                },
+                {
+                  "$ref": "#/components/schemas/ContactCreatedEvent"
+                },
+                {
+                  "$ref": "#/components/schemas/ContactDeletedEvent"
+                },
+                {
+                  "$ref": "#/components/schemas/ContactUpdatedEvent"
+                },
+                {
+                  "$ref": "#/components/schemas/ContactUpdatedStatusEvent"
+                },
+                {
+                  "$ref": "#/components/schemas/ContactUpdatedTagsEvent"
+                },
+                {
+                  "$ref": "#/components/schemas/ContactUpdatedPhoneNumbersEvent"
+                },
+                {
+                  "$ref": "#/components/schemas/ContactUpdatedProfilesEvent"
+                },
+                {
+                  "$ref": "#/components/schemas/ContactUpdatedAssigneeEvent"
+                },
+                {
+                  "$ref": "#/components/schemas/ContactUpdatedValuationEvent"
+                },
+                {
+                  "$ref": "#/components/schemas/ContactUpdatedNotesEvent"
+                },
+                {
+                  "$ref": "#/components/schemas/ContactUpdatedSuggestionsEvent"
                 }
               ]
             }
@@ -5840,6 +6916,798 @@
           }
         },
         "required": ["data", "lastSeq", "hasMore"],
+        "additionalProperties": false
+      },
+      "ContactUpdatedSuggestionsEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "seq": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "enum": ["Infinity", "-Infinity", "NaN"]
+              }
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": ["contact.updated.suggestions"]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": ["2"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "examples": ["2026-09-14T10:32:00.000Z"]
+          },
+          "object": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["contact"]
+              },
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "description": "The object's path under the API; 404 once it's deleted."
+              }
+            },
+            "required": ["type", "id", "url"],
+            "additionalProperties": false
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "suggestionId": {
+                "type": "string"
+              }
+            },
+            "required": ["suggestionId"],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "seq",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "object",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ContactUpdatedNotesEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "seq": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "enum": ["Infinity", "-Infinity", "NaN"]
+              }
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": ["contact.updated.notes"]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": ["2"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "examples": ["2026-09-14T10:32:00.000Z"]
+          },
+          "object": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["contact"]
+              },
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "description": "The object's path under the API; 404 once it's deleted."
+              }
+            },
+            "required": ["type", "id", "url"],
+            "additionalProperties": false
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "notes": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": ["notes"],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "seq",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "object",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ContactUpdatedValuationEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "seq": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "enum": ["Infinity", "-Infinity", "NaN"]
+              }
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": ["contact.updated.valuation"]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": ["2"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "examples": ["2026-09-14T10:32:00.000Z"]
+          },
+          "object": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["contact"]
+              },
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "description": "The object's path under the API; 404 once it's deleted."
+              }
+            },
+            "required": ["type", "id", "url"],
+            "additionalProperties": false
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "valuation": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "string",
+                    "enum": ["Infinity", "-Infinity", "NaN"]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": ["valuation"],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "seq",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "object",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ContactUpdatedAssigneeEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "seq": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "enum": ["Infinity", "-Infinity", "NaN"]
+              }
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": ["contact.updated.assignee"]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": ["2"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "examples": ["2026-09-14T10:32:00.000Z"]
+          },
+          "object": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["contact"]
+              },
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "description": "The object's path under the API; 404 once it's deleted."
+              }
+            },
+            "required": ["type", "id", "url"],
+            "additionalProperties": false
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "assigneeId": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": ["assigneeId"],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "seq",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "object",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ContactUpdatedProfilesEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "seq": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "enum": ["Infinity", "-Infinity", "NaN"]
+              }
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": ["contact.updated.profiles"]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": ["2"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "examples": ["2026-09-14T10:32:00.000Z"]
+          },
+          "object": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["contact"]
+              },
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "description": "The object's path under the API; 404 once it's deleted."
+              }
+            },
+            "required": ["type", "id", "url"],
+            "additionalProperties": false
+          },
+          "data": {
+            "not": {
+              "type": "null"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "seq",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "object",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ContactUpdatedPhoneNumbersEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "seq": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "enum": ["Infinity", "-Infinity", "NaN"]
+              }
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": ["contact.updated.phoneNumbers"]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": ["2"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "examples": ["2026-09-14T10:32:00.000Z"]
+          },
+          "object": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["contact"]
+              },
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "description": "The object's path under the API; 404 once it's deleted."
+              }
+            },
+            "required": ["type", "id", "url"],
+            "additionalProperties": false
+          },
+          "data": {
+            "not": {
+              "type": "null"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "seq",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "object",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ContactUpdatedTagsEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "seq": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "enum": ["Infinity", "-Infinity", "NaN"]
+              }
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": ["contact.updated.tags"]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": ["2"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "examples": ["2026-09-14T10:32:00.000Z"]
+          },
+          "object": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["contact"]
+              },
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "description": "The object's path under the API; 404 once it's deleted."
+              }
+            },
+            "required": ["type", "id", "url"],
+            "additionalProperties": false
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "tagIds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": ["tagIds"],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "seq",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "object",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ContactUpdatedStatusEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "seq": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "enum": ["Infinity", "-Infinity", "NaN"]
+              }
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": ["contact.updated.status"]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": ["2"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "examples": ["2026-09-14T10:32:00.000Z"]
+          },
+          "object": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["contact"]
+              },
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "description": "The object's path under the API; 404 once it's deleted."
+              }
+            },
+            "required": ["type", "id", "url"],
+            "additionalProperties": false
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "statusId": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": ["statusId"],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "seq",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "object",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ContactUpdatedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "seq": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "enum": ["Infinity", "-Infinity", "NaN"]
+              }
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": ["contact.updated"]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": ["2"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "examples": ["2026-09-14T10:32:00.000Z"]
+          },
+          "object": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["contact"]
+              },
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "description": "The object's path under the API; 404 once it's deleted."
+              }
+            },
+            "required": ["type", "id", "url"],
+            "additionalProperties": false
+          },
+          "data": {
+            "not": {
+              "type": "null"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "seq",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "object",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ContactDeletedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "seq": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "enum": ["Infinity", "-Infinity", "NaN"]
+              }
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": ["contact.deleted"]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": ["2"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "examples": ["2026-09-14T10:32:00.000Z"]
+          },
+          "object": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["contact"]
+              },
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "description": "The object's path under the API; 404 once it's deleted."
+              }
+            },
+            "required": ["type", "id", "url"],
+            "additionalProperties": false
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "mergedInto": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": ["mergedInto"],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "seq",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "object",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "ContactCreatedEvent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "seq": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "string",
+                "enum": ["Infinity", "-Infinity", "NaN"]
+              }
+            ]
+          },
+          "type": {
+            "type": "string",
+            "enum": ["contact.created"]
+          },
+          "apiVersion": {
+            "type": "string",
+            "enum": ["2"]
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "examples": ["2026-09-14T10:32:00.000Z"]
+          },
+          "object": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": ["contact"]
+              },
+              "id": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string",
+                "description": "The object's path under the API; 404 once it's deleted."
+              }
+            },
+            "required": ["type", "id", "url"],
+            "additionalProperties": false
+          },
+          "data": {
+            "not": {
+              "type": "null"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "seq",
+          "type",
+          "apiVersion",
+          "createdAt",
+          "object",
+          "data"
+        ],
         "additionalProperties": false
       },
       "FollowerCreatedEvent": {
@@ -8563,26 +10431,6 @@
         "additionalProperties": false,
         "description": "A color from Inboxapp's palette, for tags and statuses, which `GET /colors` lists."
       },
-      "WorkspaceLocked": {
-        "type": "object",
-        "properties": {
-          "code": {
-            "type": "string",
-            "enum": ["workspaceLocked"]
-          },
-          "message": {
-            "type": "string"
-          },
-          "details": {
-            "type": "null"
-          },
-          "requestId": {
-            "type": "string"
-          }
-        },
-        "required": ["code", "message", "details", "requestId"],
-        "additionalProperties": false
-      },
       "StatusNotFound": {
         "type": "object",
         "properties": {
@@ -10095,6 +11943,13 @@
             },
             "description": "Each number once: the profiles' own, then those team members added."
           },
+          "socials": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContactSocial"
+            },
+            "description": "Each social once: the profiles' own, then those team members added that no profile holds, in the order members put them."
+          },
           "notes": {
             "anyOf": [
               {
@@ -10153,6 +12008,13 @@
           },
           "assignee": {
             "$ref": "#/components/schemas/Member"
+          },
+          "suggestions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Suggestion"
+            },
+            "description": "The suggestions the contact is a member of, as `GET /contacts/suggestions` lists them."
           }
         },
         "required": [
@@ -10161,6 +12023,7 @@
           "statusId",
           "tagIds",
           "phones",
+          "socials",
           "notes",
           "valuation",
           "assigneeId",
@@ -10169,6 +12032,60 @@
         ],
         "additionalProperties": false,
         "description": "The team's record of a person: their profiles, plus the team's CRM state about them."
+      },
+      "Suggestion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Stays the same while contacts join and leave the suggestion. Key suggestions by it."
+          },
+          "type": {
+            "type": "string",
+            "enum": ["merge"],
+            "description": "`merge`: the contacts are probably the same person. Ignore types you don't know."
+          },
+          "kind": {
+            "$ref": "#/components/schemas/SuggestionKind"
+          },
+          "contactIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Two or more contacts, the one the suggestion is anchored on first."
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "examples": ["2026-09-14T10:32:00.000Z"]
+          },
+          "contacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Contact"
+            },
+            "description": "The contacts of `contactIds`, in the same order."
+          }
+        },
+        "required": ["id", "type", "kind", "contactIds", "createdAt"],
+        "additionalProperties": false,
+        "description": "Contacts Inboxapp suggests are one person, as Possible duplicates shows them. Suggestions too large to review, those with a bot contact, and those with a contact on a platform unavailable to the team are left out."
+      },
+      "SuggestionKind": {
+        "type": "string",
+        "enum": [
+          "email",
+          "username",
+          "mention",
+          "nameAndPicture",
+          "picture",
+          "name",
+          "domain",
+          "company",
+          "handle"
+        ],
+        "description": "The weakest evidence every member's place in the suggestion depends on, strongest first: `email`, the same email address; `username`, the same username; `mention`, a bio mentions the other's username; `nameAndPicture`, the same name and photo; `picture`, the same photo; `name`, the same name; `domain`, the same website in their bios; `company`, the same company; `handle`, a similar name or username. Ignore kinds you don't know."
       },
       "Member": {
         "type": "object",
@@ -10214,6 +12131,53 @@
         "required": ["id", "name", "email", "imageUrl", "role", "createdAt"],
         "additionalProperties": false,
         "description": "A person on the team, who can be assigned threads and contacts."
+      },
+      "ContactSocial": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/SocialKind"
+          },
+          "handle": {
+            "type": "string",
+            "description": "Normalized: lowercase, a number in E.164, an address in lowercase."
+          },
+          "url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The link to open: the profile's page, or `mailto:` for an email address. `null` when the handle has none, such as a WhatsApp username."
+          },
+          "profileIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The contact's profiles that hold this social. Empty when a team member added it."
+          }
+        },
+        "required": ["kind", "handle", "url", "profileIds"],
+        "additionalProperties": false
+      },
+      "SocialKind": {
+        "type": "string",
+        "description": "Where a social handle lives. A kind named like a platform is that platform's; the rest only link out. Every team can use twitter, linkedin, telegram, whatsapp, instagram, tiktok, youtube, github, facebook; a team may have others enabled.",
+        "examples": [
+          "twitter",
+          "linkedin",
+          "telegram",
+          "whatsapp",
+          "instagram",
+          "tiktok",
+          "youtube",
+          "github",
+          "facebook"
+        ]
       },
       "ContactPhone": {
         "type": "object",
@@ -13057,7 +15021,11 @@
               "offer",
               "sms",
               "bot",
-              "salesNavigator"
+              "salesNavigator",
+              "promotions",
+              "social",
+              "updates",
+              "forums"
             ],
             "description": "How a first message opens its conversation, such as `inmail` or `salesNavigator` on LinkedIn. Sent that way or refused, never another way: a route the platform doesn't have fails with `contentRejected`, and one this account link can't take to the recipient now fails with `recipientUnavailable`. Without it the message takes the platform's preferred route. Refused on a conversation that already exists. Needs the Advanced API add-on."
           },
@@ -13865,6 +15833,337 @@
         "additionalProperties": false,
         "description": "A profile the platform's search returned that Inboxapp hasn't stored, with only what identifies it."
       },
+      "ProfileHidden": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["profileHidden"]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "null"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": ["code", "message", "details", "requestId"],
+        "additionalProperties": false
+      },
+      "LastVisibleProfile": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["lastVisibleProfile"]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "null"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": ["code", "message", "details", "requestId"],
+        "additionalProperties": false
+      },
+      "LastProfile": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["lastProfile"]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "null"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": ["code", "message", "details", "requestId"],
+        "additionalProperties": false
+      },
+      "ProfileNotLinked": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["profileNotLinked"]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "null"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": ["code", "message", "details", "requestId"],
+        "additionalProperties": false
+      },
+      "ProfileUnlinked": {
+        "type": "object",
+        "properties": {
+          "contact": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Contact"
+              },
+              {
+                "description": "The contact the profile was unlinked from."
+              }
+            ]
+          },
+          "unlinked": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Contact"
+              },
+              {
+                "description": "The new contact that holds the profile now, with none of `contact`'s CRM state."
+              }
+            ]
+          }
+        },
+        "required": ["contact", "unlinked"],
+        "additionalProperties": false
+      },
+      "ProfileLookupRateLimited": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["profileLookupRateLimited"]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "properties": {
+              "window": {
+                "type": "string",
+                "enum": ["minute", "hour", "day"]
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "resetAt": {
+                "type": "string",
+                "format": "date-time",
+                "examples": ["2026-09-14T10:32:00.000Z"]
+              }
+            },
+            "required": ["window", "limit", "resetAt"],
+            "additionalProperties": false
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": ["code", "message", "details", "requestId"],
+        "additionalProperties": false
+      },
+      "ProfileOnAnotherContact": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["profileOnAnotherContact"]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "properties": {
+              "contactId": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The contact holding the profile, to merge with `POST /contacts/{contactId}/merge`. Null when it's a contact the API doesn't show, such as one on a platform your team can't use."
+              }
+            },
+            "required": ["contactId"],
+            "additionalProperties": false
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": ["code", "message", "details", "requestId"],
+        "additionalProperties": false
+      },
+      "NoAccountLink": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["noAccountLink"]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "properties": {
+              "platform": {
+                "$ref": "#/components/schemas/Platform"
+              }
+            },
+            "required": ["platform"],
+            "additionalProperties": false
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": ["code", "message", "details", "requestId"],
+        "additionalProperties": false
+      },
+      "ProfileNotFound": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["profileNotFound"]
+          },
+          "message": {
+            "type": "string"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": ["code", "message", "requestId"],
+        "additionalProperties": false
+      },
+      "ProfileLink": {
+        "type": "object",
+        "properties": {
+          "profileId": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Cuid2"
+              },
+              {
+                "description": "A profile's `id`, such as one on another contact's `profiles` or a message's `profileId`. Leave out `platform` and `username` with it."
+              }
+            ]
+          },
+          "platform": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Platform"
+              },
+              {
+                "description": "The platform `username` is on. Set with `username`, and leave out `profileId`."
+              }
+            ]
+          },
+          "username": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The person's username on `platform`, without a display prefix such as `@`. On LinkedIn, what follows `/in/` in their profile URL. On WhatsApp and iMessage, their number in international format, such as `+14155550123`. Looked up live through one of the team's account links on `platform`.",
+            "examples": ["jane"]
+          }
+        },
+        "additionalProperties": false
+      },
+      "MergeBusy": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["mergeBusy"]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "null"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": ["code", "message", "details", "requestId"],
+        "additionalProperties": false
+      },
+      "SameContact": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["sameContact"]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "null"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": ["code", "message", "details", "requestId"],
+        "additionalProperties": false
+      },
+      "MergeAccepted": {
+        "type": "object",
+        "properties": {
+          "contactId": {
+            "type": "string",
+            "description": "The contact the others merge into."
+          },
+          "contactIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The contacts merging into it."
+          }
+        },
+        "required": ["contactId", "contactIds"],
+        "additionalProperties": false,
+        "description": "The merge was accepted. It lands in the background: follow it with `contact.deleted` and `contact.updated.*` (or `contact.updated`), or by reading the contact."
+      },
+      "ContactMerge": {
+        "type": "object",
+        "properties": {
+          "contactIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Cuid2"
+            },
+            "minItems": 1,
+            "maxItems": 9,
+            "description": "The contacts to merge into the kept one, each once, at most 9, in order. Where the kept contact has no status, assignee, valuation or single-valued custom attribute, it takes the first of theirs that has one. Their notes are appended to its notes in this order. Their tags, multi-valued custom attributes, profiles and phone numbers all move to it."
+          }
+        },
+        "required": ["contactIds"],
+        "additionalProperties": false
+      },
       "ContactUpdate": {
         "type": "object",
         "properties": {
@@ -13909,10 +16208,318 @@
               }
             ],
             "description": "The default assignee of this contact's threads that have none of their own."
+          },
+          "phones": {
+            "type": "object",
+            "properties": {
+              "add": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "An international number with its country code, and nothing else."
+                },
+                "maxItems": 20
+              },
+              "remove": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "An international number with its country code, and nothing else."
+                },
+                "maxItems": 100
+              }
+            },
+            "additionalProperties": false,
+            "description": "Numbers to add and remove. Adding one the contact already has changes nothing, and a number both added and removed stays; only numbers team members added can be removed. A request fails when it would grow the contact past 20 numbers members added, counting those a profile also publishes; a merge can leave more, and removals ignore the cap (up to 100 a request)."
+          },
+          "socials": {
+            "type": "object",
+            "properties": {
+              "add": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "$ref": "#/components/schemas/SocialKind"
+                    },
+                    "handle": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2048,
+                      "description": "A `@handle`, a bare handle, or a link to the profile."
+                    }
+                  },
+                  "required": ["kind", "handle"],
+                  "additionalProperties": false
+                },
+                "maxItems": 20
+              },
+              "remove": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "$ref": "#/components/schemas/SocialKind"
+                    },
+                    "handle": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 2048,
+                      "description": "A `@handle`, a bare handle, or a link to the profile."
+                    }
+                  },
+                  "required": ["kind", "handle"],
+                  "additionalProperties": false
+                },
+                "maxItems": 100
+              }
+            },
+            "additionalProperties": false,
+            "description": "Socials to add and remove. Adding one the contact already has changes nothing, and a social both added and removed stays; only socials team members added can be removed. A new contact, or one whose profile's username changes to the handle, can be merged into this one (Social Match), unless another contact's profile already held the social when it was added. An addition goes last among the socials members added, except one that replaces the single social a request removes, which takes its place. A request fails when it would grow the contact past 20 socials members added, counting those a profile also holds; a merge can leave more, and removals ignore the cap (up to 100 a request). A phone change sends `contact.updated.phoneNumbers` and a social change sends `contact.updated.profiles`, or `contact.updated` to a webhook subscribed to it."
           }
         },
         "additionalProperties": false,
         "description": "Omitted fields are left unchanged, and `null` clears a nullable field."
+      },
+      "CannotMerge": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["cannotMerge"]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "capped",
+                  "tooMany",
+                  "tooFew",
+                  "split",
+                  "weaker",
+                  "tooManyApart",
+                  "unmatched"
+                ],
+                "description": "`tooFew`: fewer than two contacts are left to merge. `tooMany`: more contacts than one merge takes. `split`: the contacts left aren't all joined by the suggestion. `tooManyApart`: leaving these contacts out dismisses more matches than one merge takes. `weaker`, `capped`, `unmatched`: the suggestion can't merge as it stands. Ignore reasons you don't know."
+              }
+            },
+            "required": ["reason"],
+            "additionalProperties": false
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": ["code", "message", "details", "requestId"],
+        "additionalProperties": false
+      },
+      "InvalidChoice": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["invalidChoice"]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "properties": {
+              "field": {
+                "type": "string",
+                "enum": ["keep", "leaveOut", "replace"]
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": ["field", "message"],
+            "additionalProperties": false
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": ["code", "message", "details", "requestId"],
+        "additionalProperties": false
+      },
+      "MergeRefused": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["cannotMerge"]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "type": "string",
+                "enum": ["contactNotFound", "invalidGroup"],
+                "description": "`contactNotFound`: a contact was merged or deleted meanwhile. `invalidGroup`: the suggestion no longer joins the contacts as it did. Ignore reasons you don't know."
+              }
+            },
+            "required": ["reason"],
+            "additionalProperties": false
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": ["code", "message", "details", "requestId"],
+        "additionalProperties": false
+      },
+      "SuggestionChanged": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["suggestionChanged"]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "null"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": ["code", "message", "details", "requestId"],
+        "additionalProperties": false
+      },
+      "SuggestionNotFound": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": ["suggestionNotFound"]
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "null"
+          },
+          "requestId": {
+            "type": "string"
+          }
+        },
+        "required": ["code", "message", "details", "requestId"],
+        "additionalProperties": false
+      },
+      "SuggestionDecided": {
+        "type": "object",
+        "properties": {
+          "suggestionId": {
+            "type": "string"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/SuggestionDecisionKind"
+          }
+        },
+        "required": ["suggestionId", "decision"],
+        "additionalProperties": false,
+        "description": "The decision was accepted. A merge lands in the background: follow it with `contact.deleted` and `contact.updated.profiles` (or `contact.updated`, to a webhook subscribed to it), or by reading the contacts."
+      },
+      "SuggestionDecisionKind": {
+        "type": "string",
+        "enum": ["merge", "dismiss"],
+        "description": "`merge`: merge the contacts into one, with the choices below. `dismiss`: they're not the same person; every match among them is dismissed and not suggested again."
+      },
+      "SuggestionDecision": {
+        "type": "object",
+        "properties": {
+          "suggestionId": {
+            "$ref": "#/components/schemas/Cuid2",
+            "description": "The suggestion's `id`."
+          },
+          "contactIds": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Cuid2"
+            },
+            "minItems": 2,
+            "maxItems": 200,
+            "description": "Every contact of the suggestion as you read it, in any order. When the suggestion's contacts differ now, or change while the request runs, nothing changes and the request fails with `suggestionChanged`."
+          },
+          "decision": {
+            "$ref": "#/components/schemas/SuggestionDecisionKind"
+          },
+          "keep": {
+            "$ref": "#/components/schemas/Cuid2",
+            "description": "`merge` only. The contact the others merge into: one of `contactIds`, or a `replace` contact's `with`. Defaults to the one Possible duplicates proposes."
+          },
+          "leaveOut": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Cuid2"
+            },
+            "maxItems": 200,
+            "description": "`merge` only. Contacts of `contactIds` that stay as they are. Their matches with the merged contacts are dismissed."
+          },
+          "replace": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "contactId": {
+                  "$ref": "#/components/schemas/Cuid2",
+                  "description": "The contact of `contactIds` to take out of the merge."
+                },
+                "with": {
+                  "$ref": "#/components/schemas/Cuid2",
+                  "description": "The contact that merges in its place: one outside the suggestion, used once."
+                }
+              },
+              "required": ["contactId", "with"],
+              "additionalProperties": false
+            },
+            "maxItems": 200,
+            "description": "`merge` only. Swaps contacts the way Replace… does in Possible duplicates."
+          }
+        },
+        "required": ["suggestionId", "contactIds", "decision"],
+        "additionalProperties": false
+      },
+      "SuggestionPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Suggestion"
+            }
+          },
+          "nextCursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass it back as `cursor`, with the same filters, to read the next page. Null on the last page."
+          }
+        },
+        "required": ["data", "nextCursor"],
+        "additionalProperties": false,
+        "description": "Strongest `kind` first, as Possible duplicates orders its sections, then in an order that holds while you page. A page can hold fewer than `limit` suggestions, even none, and still have a `nextCursor`: read until it is `null`. With `expand=contacts`, a page embeds at most 1,000 contacts, ending before the suggestion that would take it past 1,000. While suggestions are rebuilt, one can repeat on a later page or be missed until the next pass, so key them by `id`."
       },
       "ContactPage": {
         "type": "object",
@@ -14526,7 +17133,7 @@
     },
     {
       "name": "Contacts",
-      "description": "The team's record of a person, holding its CRM state: status, tags, notes, valuation and default assignee. A contact groups one or more profiles, a person's accounts on the platforms."
+      "description": "The team's record of a person, holding its CRM state: status, tags, notes, valuation, default assignee, and the phone numbers and socials team members added. A contact groups one or more profiles, a person's accounts on the platforms."
     },
     {
       "name": "People",
@@ -14855,6 +17462,8 @@
       "post": {
         "summary": "Contact status changed",
         "tags": ["Events"],
+        "deprecated": true,
+        "description": "Still delivered, and removed in a few months; no date is set yet. Webhooks not already subscribed can't choose it; subscribe to the matching `contact.updated.*` event instead.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14875,6 +17484,8 @@
       "post": {
         "summary": "Contact tags changed",
         "tags": ["Events"],
+        "deprecated": true,
+        "description": "Still delivered, and removed in a few months; no date is set yet. Webhooks not already subscribed can't choose it; subscribe to the matching `contact.updated.*` event instead.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14895,6 +17506,8 @@
       "post": {
         "summary": "Contact notes changed",
         "tags": ["Events"],
+        "deprecated": true,
+        "description": "Still delivered, and removed in a few months; no date is set yet. Webhooks not already subscribed can't choose it; subscribe to the matching `contact.updated.*` event instead.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14915,6 +17528,8 @@
       "post": {
         "summary": "Contact valuation changed",
         "tags": ["Events"],
+        "deprecated": true,
+        "description": "Still delivered, and removed in a few months; no date is set yet. Webhooks not already subscribed can't choose it; subscribe to the matching `contact.updated.*` event instead.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -14935,6 +17550,8 @@
       "post": {
         "summary": "Contact assignee changed",
         "tags": ["Events"],
+        "deprecated": true,
+        "description": "Still delivered, and removed in a few months; no date is set yet. Webhooks not already subscribed can't choose it; subscribe to the matching `contact.updated.*` event instead.",
         "requestBody": {
           "content": {
             "application/json": {
@@ -15300,6 +17917,226 @@
             "application/json": {
               "schema": {
                 "$ref": "#/components/schemas/FollowerCreatedEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges it."
+          }
+        }
+      }
+    },
+    "contact.created": {
+      "post": {
+        "summary": "Contact created",
+        "tags": ["Events"],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactCreatedEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges it."
+          }
+        }
+      }
+    },
+    "contact.deleted": {
+      "post": {
+        "summary": "Contact deleted",
+        "tags": ["Events"],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactDeletedEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges it."
+          }
+        }
+      }
+    },
+    "contact.updated": {
+      "post": {
+        "summary": "Contact updated",
+        "tags": ["Events"],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactUpdatedEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges it."
+          }
+        }
+      }
+    },
+    "contact.updated.status": {
+      "post": {
+        "summary": "Contact updated status",
+        "tags": ["Events"],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactUpdatedStatusEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges it."
+          }
+        }
+      }
+    },
+    "contact.updated.tags": {
+      "post": {
+        "summary": "Contact updated tags",
+        "tags": ["Events"],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactUpdatedTagsEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges it."
+          }
+        }
+      }
+    },
+    "contact.updated.phoneNumbers": {
+      "post": {
+        "summary": "Contact updated phone numbers",
+        "tags": ["Events"],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactUpdatedPhoneNumbersEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges it."
+          }
+        }
+      }
+    },
+    "contact.updated.profiles": {
+      "post": {
+        "summary": "Contact updated profiles",
+        "tags": ["Events"],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactUpdatedProfilesEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges it."
+          }
+        }
+      }
+    },
+    "contact.updated.assignee": {
+      "post": {
+        "summary": "Contact updated assignee",
+        "tags": ["Events"],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactUpdatedAssigneeEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges it."
+          }
+        }
+      }
+    },
+    "contact.updated.valuation": {
+      "post": {
+        "summary": "Contact updated valuation",
+        "tags": ["Events"],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactUpdatedValuationEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges it."
+          }
+        }
+      }
+    },
+    "contact.updated.notes": {
+      "post": {
+        "summary": "Contact updated notes",
+        "tags": ["Events"],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactUpdatedNotesEvent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Any 2xx acknowledges it."
+          }
+        }
+      }
+    },
+    "contact.updated.suggestions": {
+      "post": {
+        "summary": "Contact updated suggestions",
+        "tags": ["Events"],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ContactUpdatedSuggestionsEvent"
               }
             }
           }

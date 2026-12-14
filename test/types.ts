@@ -1,12 +1,17 @@
 // Checked by `tsc -b`; nothing here runs.
 import type {
   ApiError,
+  CannotMerge,
+  CannotMergeDetails,
+  ContactsDecideSuggestionRequest,
   Inboxapp,
+  MergeRefusedDetails,
   MessagesSendError,
   Platform,
   ProfilePlatformData,
   RateLimited,
   SendUnconfirmed,
+  Suggestion,
   Thread,
   ThreadPage,
   ThreadsListRequest,
@@ -23,6 +28,16 @@ export function defaultClient(inbox: Inboxapp, caught: unknown, platformData: Pr
   expectTypeOf(inbox.threads.list.items).returns.toEqualTypeOf<AsyncIterableIterator<Thread>>();
   expectTypeOf(inbox.contacts.addTag).returns.toEqualTypeOf<Promise<void>>();
   expectTypeOf(inbox.messages.send).returns.resolves.toHaveProperty("httpStatus");
+
+  expectTypeOf(inbox.contacts.listSuggestions.items).returns.toEqualTypeOf<
+    AsyncIterableIterator<Suggestion>
+  >();
+  expectTypeOf<ContactsDecideSuggestionRequest["decision"]>().toEqualTypeOf<"merge" | "dismiss">();
+  expectTypeOf<CannotMerge["details"]>().toEqualTypeOf<MergeRefusedDetails | CannotMergeDetails>();
+  // @ts-expect-error only documented suggestion kinds are valid filters
+  void inbox.contacts.listSuggestions({ kind: "emial" });
+  // @ts-expect-error decisions must include all the reviewed contact IDs
+  void inbox.contacts.decideSuggestion({ suggestionId: "s1", decision: "dismiss" });
 
   void inbox.platforms.list();
   // @ts-expect-error threadId is required

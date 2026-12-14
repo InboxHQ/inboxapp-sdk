@@ -83,6 +83,33 @@ export const contactsList = {
   },
 } as const satisfies OperationDescriptor;
 
+export const contactsListSuggestions = {
+  id: "contacts.listSuggestions",
+  method: "GET",
+  path: "/contacts/suggestions",
+  query: {
+    kind: { name: "kind", style: "form" },
+    expand: { name: "expand", style: "form" },
+    limit: { name: "limit", style: "form" },
+    cursor: { name: "cursor", style: "form" },
+  },
+  pagination: {
+    mode: "cursor",
+    inputToken: "cursor",
+    outputToken: "nextCursor",
+    items: "data",
+    pageSize: "limit",
+  },
+} as const satisfies OperationDescriptor;
+
+export const contactsDecideSuggestion = {
+  id: "contacts.decideSuggestion",
+  method: "POST",
+  path: "/contacts/suggestions/decide",
+  headers: { idempotencyKey: "Idempotency-Key" },
+  hasBody: true,
+} as const satisfies OperationDescriptor;
+
 export const contactsGet = {
   id: "contacts.get",
   method: "GET",
@@ -97,6 +124,31 @@ export const contactsUpdate = {
   path: "/contacts/{contactId}",
   labels: ["contactId"],
   hasBody: true,
+} as const satisfies OperationDescriptor;
+
+export const contactsMerge = {
+  id: "contacts.merge",
+  method: "POST",
+  path: "/contacts/{contactId}/merge",
+  labels: ["contactId"],
+  headers: { idempotencyKey: "Idempotency-Key" },
+  hasBody: true,
+} as const satisfies OperationDescriptor;
+
+export const contactsLinkProfile = {
+  id: "contacts.linkProfile",
+  method: "POST",
+  path: "/contacts/{contactId}/profiles",
+  labels: ["contactId"],
+  hasBody: true,
+} as const satisfies OperationDescriptor;
+
+export const contactsUnlinkProfile = {
+  id: "contacts.unlinkProfile",
+  method: "DELETE",
+  path: "/contacts/{contactId}/profiles/{profileId}",
+  labels: ["contactId", "profileId"],
+  headers: { idempotencyKey: "Idempotency-Key" },
 } as const satisfies OperationDescriptor;
 
 export const contactsAddTag = {

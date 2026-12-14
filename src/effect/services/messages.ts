@@ -82,7 +82,6 @@ export const EditRequest = /*@__PURE__*/ S.suspend(() =>
 
 export type EditError =
   | E.PlatformNotAvailable
-  | E.WorkspaceLocked
   | E.MessageNotFound
   | E.AccountLinkDisconnected
   | E.IntegrationSetupRequired
@@ -111,7 +110,6 @@ export const edit: API.OperationMethod<
   output: Model.Message,
   errors: [
     E.PlatformNotAvailable,
-    E.WorkspaceLocked,
     E.MessageNotFound,
     E.AccountLinkDisconnected,
     E.IntegrationSetupRequired,
@@ -138,7 +136,6 @@ export const UnsendRequest = /*@__PURE__*/ S.suspend(() =>
 
 export type UnsendError =
   | E.PlatformNotAvailable
-  | E.WorkspaceLocked
   | E.MessageNotFound
   | E.AccountLinkDisconnected
   | E.IntegrationSetupRequired
@@ -163,7 +160,6 @@ export const unsend: API.OperationMethod<
   output: Model.MessageDeletion,
   errors: [
     E.PlatformNotAvailable,
-    E.WorkspaceLocked,
     E.MessageNotFound,
     E.AccountLinkDisconnected,
     E.IntegrationSetupRequired,
@@ -196,7 +192,6 @@ export const SendRequest = /*@__PURE__*/ S.suspend(() =>
 export type SendError =
   | E.PlatformNotAvailable
   | E.PlanRequired
-  | E.WorkspaceLocked
   | E.ThreadNotFound
   | E.ContactNotFound
   | E.AccountLinkNotFound
@@ -232,7 +227,6 @@ export const send: API.OperationMethod<
   errors: [
     E.PlatformNotAvailable,
     E.PlanRequired,
-    E.WorkspaceLocked,
     E.ThreadNotFound,
     E.ContactNotFound,
     E.AccountLinkNotFound,
@@ -292,7 +286,6 @@ export const ReactRequest = /*@__PURE__*/ S.suspend(() =>
 
 export type ReactError =
   | E.PlatformNotAvailable
-  | E.WorkspaceLocked
   | E.MessageNotFound
   | E.AccountLinkDisconnected
   | E.IntegrationSetupRequired
@@ -317,7 +310,6 @@ export const react: API.OperationMethod<
   output: Model.Reactions,
   errors: [
     E.PlatformNotAvailable,
-    E.WorkspaceLocked,
     E.MessageNotFound,
     E.AccountLinkDisconnected,
     E.IntegrationSetupRequired,
@@ -344,7 +336,6 @@ export const UnreactRequest = /*@__PURE__*/ S.suspend(() =>
 
 export type UnreactError =
   | E.PlatformNotAvailable
-  | E.WorkspaceLocked
   | E.MessageNotFound
   | E.AccountLinkDisconnected
   | E.IntegrationSetupRequired
@@ -369,7 +360,6 @@ export const unreact: API.OperationMethod<
   output: Model.Reactions,
   errors: [
     E.PlatformNotAvailable,
-    E.WorkspaceLocked,
     E.MessageNotFound,
     E.AccountLinkDisconnected,
     E.IntegrationSetupRequired,

@@ -13,6 +13,11 @@ export class Unauthorized extends ApiError<"unauthorized", null> {
   override name = "Unauthorized";
 }
 
+/** `403 workspaceLocked` */
+export class WorkspaceLocked extends ApiError<"workspaceLocked", null> {
+  override name = "WorkspaceLocked";
+}
+
 /** `429 rateLimited` */
 export class RateLimited extends ApiError<"rateLimited", T.RateLimitedDetails> {
   override name = "RateLimited";
@@ -46,24 +51,65 @@ export class AccountLinkNotFound extends ApiError<"accountLinkNotFound", null> {
   override name = "AccountLinkNotFound";
 }
 
+/** `503 searchUnavailable` */
+export class SearchUnavailable extends ApiError<"searchUnavailable", null> {
+  override name = "SearchUnavailable";
+}
+
+/** `404 suggestionNotFound` */
+export class SuggestionNotFound extends ApiError<"suggestionNotFound", null> {
+  override name = "SuggestionNotFound";
+}
+
 /** `404 contactNotFound` */
 export class ContactNotFound extends ApiError<"contactNotFound", null> {
   override name = "ContactNotFound";
 }
 
-/** `403 workspaceLocked` */
-export class WorkspaceLocked extends ApiError<"workspaceLocked", null> {
-  override name = "WorkspaceLocked";
+/** `409 suggestionChanged` */
+export class SuggestionChanged extends ApiError<"suggestionChanged", null> {
+  override name = "SuggestionChanged";
 }
 
-/** `404 tagNotFound` */
-export class TagNotFound extends ApiError<"tagNotFound", null> {
-  override name = "TagNotFound";
+/** `409 mergeBusy` */
+export class MergeBusy extends ApiError<"mergeBusy", null> {
+  override name = "MergeBusy";
+}
+
+/** `409/422 cannotMerge` */
+export class CannotMerge extends ApiError<
+  "cannotMerge",
+  T.MergeRefusedDetails | T.CannotMergeDetails
+> {
+  override name = "CannotMerge";
+}
+
+/** `422 invalidChoice` */
+export class InvalidChoice extends ApiError<"invalidChoice", T.InvalidChoiceDetails> {
+  override name = "InvalidChoice";
+}
+
+/** `422 sameContact` */
+export class SameContact extends ApiError<"sameContact", null> {
+  override name = "SameContact";
 }
 
 /** `403 planRequired` */
 export class PlanRequired extends ApiError<"planRequired", T.PlanRequiredDetails> {
   override name = "PlanRequired";
+}
+
+/** `404 profileNotFound` */
+export class ProfileNotFound extends ApiError<"profileNotFound", null> {
+  override name = "ProfileNotFound";
+}
+
+/** `409 profileOnAnotherContact` */
+export class ProfileOnAnotherContact extends ApiError<
+  "profileOnAnotherContact",
+  T.ProfileOnAnotherContactDetails
+> {
+  override name = "ProfileOnAnotherContact";
 }
 
 /** `409 accountLinkDisconnected` */
@@ -82,12 +128,25 @@ export class IntegrationSetupRequired extends ApiError<
   override name = "IntegrationSetupRequired";
 }
 
+/** `422 noAccountLink` */
+export class NoAccountLink extends ApiError<"noAccountLink", T.NoAccountLinkDetails> {
+  override name = "NoAccountLink";
+}
+
 /** `422 capabilityNotSupported` */
 export class CapabilityNotSupported extends ApiError<
   "capabilityNotSupported",
   T.CapabilityNotSupportedDetails
 > {
   override name = "CapabilityNotSupported";
+}
+
+/** `429 profileLookupRateLimited` */
+export class ProfileLookupRateLimited extends ApiError<
+  "profileLookupRateLimited",
+  T.ProfileLookupRateLimitedDetails
+> {
+  override name = "ProfileLookupRateLimited";
 }
 
 /** `429 platformRateLimited` */
@@ -111,6 +170,36 @@ export class PlatformUnavailable extends ApiError<
   override name = "PlatformUnavailable";
 }
 
+/** `404 profileNotLinked` */
+export class ProfileNotLinked extends ApiError<"profileNotLinked", null> {
+  override name = "ProfileNotLinked";
+}
+
+/** `422 lastProfile` */
+export class LastProfile extends ApiError<"lastProfile", null> {
+  override name = "LastProfile";
+}
+
+/** `422 lastVisibleProfile` */
+export class LastVisibleProfile extends ApiError<"lastVisibleProfile", null> {
+  override name = "LastVisibleProfile";
+}
+
+/** `422 profileHidden` */
+export class ProfileHidden extends ApiError<"profileHidden", null> {
+  override name = "ProfileHidden";
+}
+
+/** `422 idempotencyKeyReused` */
+export class IdempotencyKeyReused extends ApiError<"idempotencyKeyReused", null> {
+  override name = "IdempotencyKeyReused";
+}
+
+/** `404 tagNotFound` */
+export class TagNotFound extends ApiError<"tagNotFound", null> {
+  override name = "TagNotFound";
+}
+
 /** `403 memberRequired` */
 export class MemberRequired extends ApiError<"memberRequired", T.MemberRequiredDetails> {
   override name = "MemberRequired";
@@ -119,11 +208,6 @@ export class MemberRequired extends ApiError<"memberRequired", T.MemberRequiredD
 /** `404 viewNotFound` */
 export class ViewNotFound extends ApiError<"viewNotFound", null> {
   override name = "ViewNotFound";
-}
-
-/** `503 searchUnavailable` */
-export class SearchUnavailable extends ApiError<"searchUnavailable", null> {
-  override name = "SearchUnavailable";
 }
 
 /** `404 threadNotFound` */
@@ -165,11 +249,6 @@ export class ContentRejected extends ApiError<"contentRejected", T.ContentReject
 /** `409 sendInProgress` */
 export class SendInProgress extends ApiError<"sendInProgress", T.SendInProgressDetails> {
   override name = "SendInProgress";
-}
-
-/** `422 idempotencyKeyReused` */
-export class IdempotencyKeyReused extends ApiError<"idempotencyKeyReused", null> {
-  override name = "IdempotencyKeyReused";
 }
 
 /** `422 recipientUnavailable` */
@@ -222,25 +301,40 @@ export class StatusNotFound extends ApiError<"statusNotFound", null> {
 export const errorsByCode = {
   invalidRequest: InvalidRequest,
   unauthorized: Unauthorized,
+  workspaceLocked: WorkspaceLocked,
   rateLimited: RateLimited,
   internal: Internal,
   invalidCursor: InvalidCursor,
   memberNotFound: MemberNotFound,
   platformNotAvailable: PlatformNotAvailable,
   accountLinkNotFound: AccountLinkNotFound,
+  searchUnavailable: SearchUnavailable,
+  suggestionNotFound: SuggestionNotFound,
   contactNotFound: ContactNotFound,
-  workspaceLocked: WorkspaceLocked,
-  tagNotFound: TagNotFound,
+  suggestionChanged: SuggestionChanged,
+  mergeBusy: MergeBusy,
+  cannotMerge: CannotMerge,
+  invalidChoice: InvalidChoice,
+  sameContact: SameContact,
   planRequired: PlanRequired,
+  profileNotFound: ProfileNotFound,
+  profileOnAnotherContact: ProfileOnAnotherContact,
   accountLinkDisconnected: AccountLinkDisconnected,
   integrationSetupRequired: IntegrationSetupRequired,
+  noAccountLink: NoAccountLink,
   capabilityNotSupported: CapabilityNotSupported,
+  profileLookupRateLimited: ProfileLookupRateLimited,
   platformRateLimited: PlatformRateLimited,
   platformError: PlatformError,
   platformUnavailable: PlatformUnavailable,
+  profileNotLinked: ProfileNotLinked,
+  lastProfile: LastProfile,
+  lastVisibleProfile: LastVisibleProfile,
+  profileHidden: ProfileHidden,
+  idempotencyKeyReused: IdempotencyKeyReused,
+  tagNotFound: TagNotFound,
   memberRequired: MemberRequired,
   viewNotFound: ViewNotFound,
-  searchUnavailable: SearchUnavailable,
   threadNotFound: ThreadNotFound,
   messageNotFound: MessageNotFound,
   threadRestricted: ThreadRestricted,
@@ -248,7 +342,6 @@ export const errorsByCode = {
   messageNotModifiable: MessageNotModifiable,
   contentRejected: ContentRejected,
   sendInProgress: SendInProgress,
-  idempotencyKeyReused: IdempotencyKeyReused,
   recipientUnavailable: RecipientUnavailable,
   platformNotSupported: PlatformNotSupported,
   profileAmbiguous: ProfileAmbiguous,
@@ -267,15 +360,16 @@ export type KnownApiError = InstanceType<ErrorsByCode[keyof ErrorsByCode]>;
 export const retryableCodes = {
   rateLimited: "throttling",
   internal: "transient",
+  searchUnavailable: "transient",
+  profileLookupRateLimited: "throttling",
   platformRateLimited: "throttling",
   platformError: "transient",
   platformUnavailable: "transient",
-  searchUnavailable: "transient",
   sendInProgress: "transient",
 } as const;
 
 /** Errors any operation can fail with. */
-export type CommonError = InvalidRequest | Unauthorized | RateLimited | Internal;
+export type CommonError = InvalidRequest | Unauthorized | WorkspaceLocked | RateLimited | Internal;
 
 export type PlatformsListError = CommonError;
 
@@ -289,26 +383,68 @@ export type AccountLinksListError = InvalidCursor | PlatformNotAvailable | Commo
 
 export type AccountLinksGetError = PlatformNotAvailable | AccountLinkNotFound | CommonError;
 
-export type ContactsListError = InvalidCursor | PlatformNotAvailable | CommonError;
-
-export type ContactsGetError = PlatformNotAvailable | ContactNotFound | CommonError;
-
-export type ContactsUpdateError =
+export type ContactsListError =
+  | InvalidCursor
   | PlatformNotAvailable
-  | WorkspaceLocked
+  | SearchUnavailable
+  | CommonError;
+
+export type ContactsListSuggestionsError = InvalidCursor | SearchUnavailable | CommonError;
+
+export type ContactsDecideSuggestionError =
+  | SuggestionNotFound
   | ContactNotFound
+  | SuggestionChanged
+  | MergeBusy
+  | CannotMerge
+  | InvalidChoice
+  | SearchUnavailable
+  | CommonError;
+
+export type ContactsGetError =
+  | PlatformNotAvailable
+  | ContactNotFound
+  | SearchUnavailable
+  | CommonError;
+
+export type ContactsUpdateError = PlatformNotAvailable | ContactNotFound | CommonError;
+
+export type ContactsMergeError = ContactNotFound | MergeBusy | SameContact | CommonError;
+
+export type ContactsLinkProfileError =
+  | PlatformNotAvailable
+  | PlanRequired
+  | ContactNotFound
+  | ProfileNotFound
+  | ProfileOnAnotherContact
+  | AccountLinkDisconnected
+  | IntegrationSetupRequired
+  | NoAccountLink
+  | CapabilityNotSupported
+  | ProfileLookupRateLimited
+  | PlatformRateLimited
+  | PlatformError
+  | PlatformUnavailable
+  | CommonError;
+
+export type ContactsUnlinkProfileError =
+  | PlatformNotAvailable
+  | ContactNotFound
+  | ProfileNotLinked
+  | LastProfile
+  | LastVisibleProfile
+  | ProfileHidden
+  | IdempotencyKeyReused
   | CommonError;
 
 export type ContactsAddTagError =
   | PlatformNotAvailable
-  | WorkspaceLocked
   | ContactNotFound
   | TagNotFound
   | CommonError;
 
 export type ContactsRemoveTagError =
   | PlatformNotAvailable
-  | WorkspaceLocked
   | ContactNotFound
   | TagNotFound
   | CommonError;
@@ -349,15 +485,10 @@ export type ThreadsCountError =
 
 export type ThreadsGetError = PlatformNotAvailable | ThreadNotFound | CommonError;
 
-export type ThreadsUpdateError =
-  | PlatformNotAvailable
-  | WorkspaceLocked
-  | ThreadNotFound
-  | CommonError;
+export type ThreadsUpdateError = PlatformNotAvailable | ThreadNotFound | CommonError;
 
 export type ThreadsDeleteError =
   | PlatformNotAvailable
-  | WorkspaceLocked
   | ThreadNotFound
   | AccountLinkDisconnected
   | IntegrationSetupRequired
@@ -369,7 +500,6 @@ export type ThreadsDeleteError =
 
 export type ThreadsTypingError =
   | PlatformNotAvailable
-  | WorkspaceLocked
   | ThreadNotFound
   | CapabilityNotSupported
   | CommonError;
@@ -382,7 +512,6 @@ export type MessagesGetError = PlatformNotAvailable | MessageNotFound | CommonEr
 
 export type MessagesEditError =
   | PlatformNotAvailable
-  | WorkspaceLocked
   | MessageNotFound
   | AccountLinkDisconnected
   | IntegrationSetupRequired
@@ -398,7 +527,6 @@ export type MessagesEditError =
 
 export type MessagesUnsendError =
   | PlatformNotAvailable
-  | WorkspaceLocked
   | MessageNotFound
   | AccountLinkDisconnected
   | IntegrationSetupRequired
@@ -415,7 +543,6 @@ export type MessagesUnsendError =
 export type MessagesSendError =
   | PlatformNotAvailable
   | PlanRequired
-  | WorkspaceLocked
   | ThreadNotFound
   | ContactNotFound
   | AccountLinkNotFound
@@ -439,7 +566,6 @@ export type MessagesHistoryError = PlatformNotAvailable | MessageNotFound | Comm
 
 export type MessagesReactError =
   | PlatformNotAvailable
-  | WorkspaceLocked
   | MessageNotFound
   | AccountLinkDisconnected
   | IntegrationSetupRequired
@@ -455,7 +581,6 @@ export type MessagesReactError =
 
 export type MessagesUnreactError =
   | PlatformNotAvailable
-  | WorkspaceLocked
   | MessageNotFound
   | AccountLinkDisconnected
   | IntegrationSetupRequired
@@ -483,7 +608,6 @@ export type MessagesAttachmentError =
 export type RelationshipsConnectError =
   | PlatformNotAvailable
   | PlanRequired
-  | WorkspaceLocked
   | ThreadNotFound
   | ContactNotFound
   | AccountLinkNotFound
@@ -501,23 +625,23 @@ export type RelationshipsConnectError =
 
 export type TagsListError = CommonError;
 
-export type TagsCreateError = WorkspaceLocked | NameTaken | TagLimitReached | CommonError;
+export type TagsCreateError = NameTaken | TagLimitReached | CommonError;
 
 export type TagsGetError = TagNotFound | CommonError;
 
-export type TagsUpdateError = WorkspaceLocked | TagNotFound | NameTaken | CommonError;
+export type TagsUpdateError = TagNotFound | NameTaken | CommonError;
 
-export type TagsDeleteError = WorkspaceLocked | TagNotFound | CommonError;
+export type TagsDeleteError = TagNotFound | CommonError;
 
 export type StatusesListError = CommonError;
 
-export type StatusesCreateError = WorkspaceLocked | NameTaken | CommonError;
+export type StatusesCreateError = NameTaken | CommonError;
 
 export type StatusesGetError = StatusNotFound | CommonError;
 
-export type StatusesUpdateError = WorkspaceLocked | StatusNotFound | NameTaken | CommonError;
+export type StatusesUpdateError = StatusNotFound | NameTaken | CommonError;
 
-export type StatusesDeleteError = WorkspaceLocked | StatusNotFound | CommonError;
+export type StatusesDeleteError = StatusNotFound | CommonError;
 
 export type ColorsListError = CommonError;
 

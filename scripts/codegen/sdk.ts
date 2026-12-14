@@ -2,6 +2,7 @@ import {
   camelCase,
   isPrelude,
   pascalCase,
+  Prelude,
   shapeName,
   Trait,
   type ErrorMatcher,
@@ -54,12 +55,11 @@ export interface ServiceView {
 }
 
 export interface ErrorView {
-  id: string;
   name: string;
   code: string;
-  status: number;
+  statuses: number[];
   retryable?: "transient" | "throttling";
-  details: Member;
+  details: Member[];
 }
 
 export interface Sdk {
@@ -73,24 +73,46 @@ export interface Sdk {
 
 export function analyze(model: Model): Sdk {
   const services: ServiceView[] = [];
-  const errorIds: string[] = [];
+  const errors = new Map<string, ErrorView>();
+  const namesById = new Map<string, string>();
+
+  // Each Smithy error shape has one status, but the clients dispatch by code.
+  function errorNames(refs: Member[] = []) {
+    const names = refs.map(({ target }) => {
+      const known = namesById.get(target);
+      if (known) return known;
+      const error = errorView(model, target);
+      namesById.set(target, error.name);
+      const existing = errors.get(error.name);
+      if (existing) {
+        if (existing.code !== error.code || existing.retryable !== error.retryable) {
+          throw new Error(`Incompatible error definitions for ${error.name}`);
+        }
+        existing.statuses = [...new Set([...existing.statuses, ...error.statuses])];
+        existing.details.push(...error.details);
+      } else {
+        errors.set(error.name, error);
+      }
+      return error.name;
+    });
+    return [...new Set(names)];
+  }
+
   let commonErrors: string[] | undefined;
 
   for (const shape of Object.values(model.shapes)) {
     if (shape.type !== "service") continue;
     const service = shape as ServiceShape;
     const namespace = service.traits[Trait.namespace] as string;
-    const common = (service.errors ?? []).map((error) => error.target);
+    const common = errorNames(service.errors);
     if (commonErrors && commonErrors.join() !== common.join()) {
       throw new Error("Every service must declare the same common errors");
     }
     commonErrors = common;
-    errorIds.push(...common);
 
     const operations = service.operations.map((reference) =>
-      operationView(model, reference.target),
+      operationView(model, reference.target, errorNames),
     );
-    for (const operation of operations) errorIds.push(...operation.errors);
     services.push({
       className: pascalCase(namespace),
       namespace,
@@ -107,13 +129,17 @@ export function analyze(model: Model): Sdk {
     model,
     services,
     operations: services.flatMap((service) => service.operations),
-    errors: [...new Set(errorIds)].map((id) => errorView(model, id)),
+    errors: [...errors.values()],
     commonErrors: commonErrors ?? [],
     events,
   };
 }
 
-function operationView(model: Model, id: string): OperationView {
+function operationView(
+  model: Model,
+  id: string,
+  errorNames: (refs?: Member[]) => string[],
+): OperationView {
   const shape = model.shapes[id] as OperationShape;
   const inputShape = model.shapes[shape.input.target];
   if (inputShape?.type !== "structure") throw new Error(`${id}: the input must be a structure`);
@@ -154,7 +180,7 @@ function operationView(model: Model, id: string): OperationView {
     input: shape.input.target,
     inputShape,
     output,
-    errors: (shape.errors ?? []).map((error) => error.target),
+    errors: errorNames(shape.errors),
     paginated: shape.traits[Trait.paginated] as PaginatedTrait | undefined,
     labels,
     query,
@@ -168,17 +194,17 @@ function errorView(model: Model, id: string): ErrorView {
   const shape = model.shapes[id];
   const traits = shape?.traits ?? {};
   const matchers = traits[Trait.errorMatchers] as ErrorMatcher[] | undefined;
-  if (shape?.type !== "structure" || !matchers?.[0] || !shape.members.details) {
+  if (shape?.type !== "structure" || !matchers?.[0]) {
     throw new Error(`${id} is not an error shape`);
   }
   const retryable = traits[Trait.retryable] as { throttling?: boolean } | undefined;
   return {
-    id,
-    name: shapeName(id),
+    name: pascalCase(matchers[0].code),
     code: matchers[0].code,
-    status: traits[Trait.httpError] as number,
+    statuses: [traits[Trait.httpError] as number],
     retryable: retryable ? (retryable.throttling ? "throttling" : "transient") : undefined,
-    details: shape.members.details,
+    // errorEnvelope normalizes an absent details field to null.
+    details: [shape.members.details ?? { target: Prelude.Unit }],
   };
 }
 

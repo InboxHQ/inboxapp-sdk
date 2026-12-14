@@ -24,6 +24,9 @@
           "target": "com.inboxapp.api#Unauthorized"
         },
         {
+          "target": "com.inboxapp.api#WorkspaceLocked"
+        },
+        {
           "target": "com.inboxapp.api#RateLimited"
         },
         {
@@ -57,6 +60,9 @@
           "target": "com.inboxapp.api#Unauthorized"
         },
         {
+          "target": "com.inboxapp.api#WorkspaceLocked"
+        },
+        {
           "target": "com.inboxapp.api#RateLimited"
         },
         {
@@ -87,6 +93,9 @@
           "target": "com.inboxapp.api#Unauthorized"
         },
         {
+          "target": "com.inboxapp.api#WorkspaceLocked"
+        },
+        {
           "target": "com.inboxapp.api#RateLimited"
         },
         {
@@ -106,10 +115,25 @@
           "target": "com.inboxapp.api#ContactsList"
         },
         {
+          "target": "com.inboxapp.api#ContactsListSuggestions"
+        },
+        {
+          "target": "com.inboxapp.api#ContactsDecideSuggestion"
+        },
+        {
           "target": "com.inboxapp.api#ContactsGet"
         },
         {
           "target": "com.inboxapp.api#ContactsUpdate"
+        },
+        {
+          "target": "com.inboxapp.api#ContactsMerge"
+        },
+        {
+          "target": "com.inboxapp.api#ContactsLinkProfile"
+        },
+        {
+          "target": "com.inboxapp.api#ContactsUnlinkProfile"
         },
         {
           "target": "com.inboxapp.api#ContactsAddTag"
@@ -126,6 +150,9 @@
           "target": "com.inboxapp.api#Unauthorized"
         },
         {
+          "target": "com.inboxapp.api#WorkspaceLocked"
+        },
+        {
           "target": "com.inboxapp.api#RateLimited"
         },
         {
@@ -134,7 +161,7 @@
       ],
       "traits": {
         "com.inboxapp.codegen#namespace": "contacts",
-        "smithy.api#documentation": "The team's record of a person, holding its CRM state: status, tags, notes, valuation and default assignee. A contact groups one or more profiles, a person's accounts on the platforms."
+        "smithy.api#documentation": "The team's record of a person, holding its CRM state: status, tags, notes, valuation, default assignee, and the phone numbers and socials team members added. A contact groups one or more profiles, a person's accounts on the platforms."
       }
     },
     "com.inboxapp.api#PeopleService": {
@@ -151,6 +178,9 @@
         },
         {
           "target": "com.inboxapp.api#Unauthorized"
+        },
+        {
+          "target": "com.inboxapp.api#WorkspaceLocked"
         },
         {
           "target": "com.inboxapp.api#RateLimited"
@@ -198,6 +228,9 @@
           "target": "com.inboxapp.api#Unauthorized"
         },
         {
+          "target": "com.inboxapp.api#WorkspaceLocked"
+        },
+        {
           "target": "com.inboxapp.api#RateLimited"
         },
         {
@@ -223,6 +256,9 @@
         },
         {
           "target": "com.inboxapp.api#Unauthorized"
+        },
+        {
+          "target": "com.inboxapp.api#WorkspaceLocked"
         },
         {
           "target": "com.inboxapp.api#RateLimited"
@@ -276,6 +312,9 @@
           "target": "com.inboxapp.api#Unauthorized"
         },
         {
+          "target": "com.inboxapp.api#WorkspaceLocked"
+        },
+        {
           "target": "com.inboxapp.api#RateLimited"
         },
         {
@@ -301,6 +340,9 @@
         },
         {
           "target": "com.inboxapp.api#Unauthorized"
+        },
+        {
+          "target": "com.inboxapp.api#WorkspaceLocked"
         },
         {
           "target": "com.inboxapp.api#RateLimited"
@@ -342,6 +384,9 @@
           "target": "com.inboxapp.api#Unauthorized"
         },
         {
+          "target": "com.inboxapp.api#WorkspaceLocked"
+        },
+        {
           "target": "com.inboxapp.api#RateLimited"
         },
         {
@@ -381,6 +426,9 @@
           "target": "com.inboxapp.api#Unauthorized"
         },
         {
+          "target": "com.inboxapp.api#WorkspaceLocked"
+        },
+        {
           "target": "com.inboxapp.api#RateLimited"
         },
         {
@@ -408,6 +456,9 @@
           "target": "com.inboxapp.api#Unauthorized"
         },
         {
+          "target": "com.inboxapp.api#WorkspaceLocked"
+        },
+        {
           "target": "com.inboxapp.api#RateLimited"
         },
         {
@@ -433,6 +484,9 @@
         },
         {
           "target": "com.inboxapp.api#Unauthorized"
+        },
+        {
+          "target": "com.inboxapp.api#WorkspaceLocked"
         },
         {
           "target": "com.inboxapp.api#RateLimited"
@@ -1210,6 +1264,55 @@
           "target": "smithy.api#Unit",
           "traits": {
             "smithy.api#enumValue": "unauthorized"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#WorkspaceLocked": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#WorkspaceLockedCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "workspaceLocked"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 403
+      }
+    },
+    "com.inboxapp.api#WorkspaceLockedCode": {
+      "type": "enum",
+      "members": {
+        "WORKSPACE_LOCKED": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "workspaceLocked"
           }
         }
       }
@@ -2423,6 +2526,12 @@
           "traits": {
             "smithy.api#enumValue": "assignee"
           }
+        },
+        "SUGGESTIONS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "suggestions"
+          }
         }
       }
     },
@@ -2545,6 +2654,13 @@
             "smithy.api#documentation": "Each number once: the profiles' own, then those team members added."
           }
         },
+        "socials": {
+          "target": "com.inboxapp.api#ContactSocials",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Each social once: the profiles' own, then those team members added that no profile holds, in the order members put them."
+          }
+        },
         "notes": {
           "target": "smithy.api#String",
           "traits": {
@@ -2588,6 +2704,12 @@
         },
         "assignee": {
           "target": "com.inboxapp.api#Member"
+        },
+        "suggestions": {
+          "target": "com.inboxapp.api#ContactSuggestions",
+          "traits": {
+            "smithy.api#documentation": "The suggestions the contact is a member of, as `GET /contacts/suggestions` lists them."
+          }
         }
       },
       "traits": {
@@ -3687,6 +3809,57 @@
         "target": "com.inboxapp.api#ContactPhone"
       }
     },
+    "com.inboxapp.api#ContactSocial": {
+      "type": "structure",
+      "members": {
+        "kind": {
+          "target": "com.inboxapp.api#SocialKind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "handle": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Normalized: lowercase, a number in E.164, an address in lowercase."
+          }
+        },
+        "url": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "com.inboxapp.codegen#nullable": {},
+            "smithy.api#documentation": "The link to open: the profile's page, or `mailto:` for an email address. `null` when the handle has none, such as a WhatsApp username."
+          }
+        },
+        "profileIds": {
+          "target": "com.inboxapp.api#ContactSocialProfileIds",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The contact's profiles that hold this social. Empty when a team member added it."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#SocialKind": {
+      "type": "string",
+      "traits": {
+        "smithy.api#documentation": "Where a social handle lives. A kind named like a platform is that platform's; the rest only link out. Every team can use twitter, linkedin, telegram, whatsapp, instagram, tiktok, youtube, github, facebook; a team may have others enabled."
+      }
+    },
+    "com.inboxapp.api#ContactSocialProfileIds": {
+      "type": "list",
+      "member": {
+        "target": "smithy.api#String"
+      }
+    },
+    "com.inboxapp.api#ContactSocials": {
+      "type": "list",
+      "member": {
+        "target": "com.inboxapp.api#ContactSocial"
+      }
+    },
     "com.inboxapp.api#ContactValuation": {
       "type": "union",
       "members": {
@@ -3796,10 +3969,202 @@
         "target": "com.inboxapp.api#Tag"
       }
     },
+    "com.inboxapp.api#Suggestion": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Stays the same while contacts join and leave the suggestion. Key suggestions by it."
+          }
+        },
+        "type": {
+          "target": "com.inboxapp.api#SuggestionType",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "`merge`: the contacts are probably the same person. Ignore types you don't know."
+          }
+        },
+        "kind": {
+          "target": "com.inboxapp.api#SuggestionKind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "contactIds": {
+          "target": "com.inboxapp.api#SuggestionContactIds",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Two or more contacts, the one the suggestion is anchored on first."
+          }
+        },
+        "createdAt": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "contacts": {
+          "target": "com.inboxapp.api#SuggestionContacts",
+          "traits": {
+            "smithy.api#documentation": "The contacts of `contactIds`, in the same order."
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "Contacts Inboxapp suggests are one person, as Possible duplicates shows them. Suggestions too large to review, those with a bot contact, and those with a contact on a platform unavailable to the team are left out."
+      }
+    },
+    "com.inboxapp.api#SuggestionType": {
+      "type": "enum",
+      "members": {
+        "MERGE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "merge"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "`merge`: the contacts are probably the same person. Ignore types you don't know."
+      }
+    },
+    "com.inboxapp.api#SuggestionKind": {
+      "type": "enum",
+      "members": {
+        "EMAIL": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "email"
+          }
+        },
+        "USERNAME": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "username"
+          }
+        },
+        "MENTION": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "mention"
+          }
+        },
+        "NAME_AND_PICTURE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "nameAndPicture"
+          }
+        },
+        "PICTURE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "picture"
+          }
+        },
+        "NAME": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "name"
+          }
+        },
+        "DOMAIN": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "domain"
+          }
+        },
+        "COMPANY": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "company"
+          }
+        },
+        "HANDLE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "handle"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "The weakest evidence every member's place in the suggestion depends on, strongest first: `email`, the same email address; `username`, the same username; `mention`, a bio mentions the other's username; `nameAndPicture`, the same name and photo; `picture`, the same photo; `name`, the same name; `domain`, the same website in their bios; `company`, the same company; `handle`, a similar name or username. Ignore kinds you don't know.",
+        "com.inboxapp.codegen#open": true
+      }
+    },
+    "com.inboxapp.api#SuggestionContactIds": {
+      "type": "list",
+      "member": {
+        "target": "smithy.api#String"
+      }
+    },
+    "com.inboxapp.api#SuggestionContacts": {
+      "type": "list",
+      "member": {
+        "target": "com.inboxapp.api#Contact"
+      }
+    },
+    "com.inboxapp.api#ContactSuggestions": {
+      "type": "list",
+      "member": {
+        "target": "com.inboxapp.api#Suggestion"
+      }
+    },
     "com.inboxapp.api#ContactPageData": {
       "type": "list",
       "member": {
         "target": "com.inboxapp.api#Contact"
+      }
+    },
+    "com.inboxapp.api#SearchUnavailable": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#SearchUnavailableCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "searchUnavailable"
+          }
+        ],
+        "smithy.api#error": "server",
+        "smithy.api#httpError": 503,
+        "smithy.api#retryable": {}
+      }
+    },
+    "com.inboxapp.api#SearchUnavailableCode": {
+      "type": "enum",
+      "members": {
+        "SEARCH_UNAVAILABLE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "searchUnavailable"
+          }
+        }
       }
     },
     "com.inboxapp.api#ContactsList": {
@@ -3816,6 +4181,9 @@
         },
         {
           "target": "com.inboxapp.api#PlatformNotAvailable"
+        },
+        {
+          "target": "com.inboxapp.api#SearchUnavailable"
         }
       ],
       "traits": {
@@ -3836,50 +4204,291 @@
         }
       }
     },
-    "com.inboxapp.api#ContactsGetRequestExpandItem": {
+    "com.inboxapp.api#ContactsListSuggestionsRequestExpandItem": {
       "type": "enum",
       "members": {
-        "STATUS": {
+        "CONTACTS": {
           "target": "smithy.api#Unit",
           "traits": {
-            "smithy.api#enumValue": "status"
-          }
-        },
-        "TAGS": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "tags"
-          }
-        },
-        "ASSIGNEE": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "assignee"
+            "smithy.api#enumValue": "contacts"
           }
         }
       }
     },
-    "com.inboxapp.api#ContactsGetRequestExpand": {
+    "com.inboxapp.api#ContactsListSuggestionsRequestExpand": {
       "type": "list",
       "member": {
-        "target": "com.inboxapp.api#ContactsGetRequestExpandItem"
+        "target": "com.inboxapp.api#ContactsListSuggestionsRequestExpandItem"
       }
     },
-    "com.inboxapp.api#ContactsGetRequest": {
+    "com.inboxapp.api#ContactsListSuggestionsRequest": {
+      "type": "structure",
+      "members": {
+        "kind": {
+          "target": "com.inboxapp.api#SuggestionKindInput",
+          "traits": {
+            "smithy.api#httpQuery": "kind",
+            "smithy.api#documentation": "Only suggestions of this kind."
+          }
+        },
+        "expand": {
+          "target": "com.inboxapp.api#ContactsListSuggestionsRequestExpand",
+          "traits": {
+            "smithy.api#httpQuery": "expand",
+            "smithy.api#documentation": "Related resources to embed next to their ID field, one path per key, at most 4."
+          }
+        },
+        "limit": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpQuery": "limit",
+            "smithy.api#documentation": "Page size, from 1 to 100. Defaults to 50."
+          }
+        },
+        "cursor": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpQuery": "cursor",
+            "smithy.api#documentation": "The previous page's `nextCursor`. Opaque, and valid only with the filters it was issued for."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#SuggestionPage": {
+      "type": "structure",
+      "members": {
+        "data": {
+          "target": "com.inboxapp.api#SuggestionPageData",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "nextCursor": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "com.inboxapp.codegen#nullable": {},
+            "smithy.api#documentation": "Pass it back as `cursor`, with the same filters, to read the next page. Null on the last page."
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "Strongest `kind` first, as Possible duplicates orders its sections, then in an order that holds while you page. A page can hold fewer than `limit` suggestions, even none, and still have a `nextCursor`: read until it is `null`. With `expand=contacts`, a page embeds at most 1,000 contacts, ending before the suggestion that would take it past 1,000. While suggestions are rebuilt, one can repeat on a later page or be missed until the next pass, so key them by `id`."
+      }
+    },
+    "com.inboxapp.api#SuggestionPageData": {
+      "type": "list",
+      "member": {
+        "target": "com.inboxapp.api#Suggestion"
+      }
+    },
+    "com.inboxapp.api#ContactsListSuggestions": {
+      "type": "operation",
+      "input": {
+        "target": "com.inboxapp.api#ContactsListSuggestionsRequest"
+      },
+      "output": {
+        "target": "com.inboxapp.api#SuggestionPage"
+      },
+      "errors": [
+        {
+          "target": "com.inboxapp.api#InvalidCursor"
+        },
+        {
+          "target": "com.inboxapp.api#SearchUnavailable"
+        }
+      ],
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/contacts/suggestions",
+          "code": 200
+        },
+        "com.inboxapp.codegen#operationId": "contacts.listSuggestions",
+        "com.inboxapp.codegen#operationName": "listSuggestions",
+        "smithy.api#documentation": "List suggestions\n\nLists the team's merge suggestions: contacts that are probably the same person, as Possible duplicates shows them. Suggestions too large to review, those with a bot contact, and those with a contact on a platform unavailable to the team are left out.\n\nStrongest `kind` first, as Possible duplicates orders its sections. A page can hold fewer than `limit` suggestions, even none, and still have a `nextCursor`: read until it is `null`. While suggestions are rebuilt, one can repeat on a later page or be missed until the next pass, so key them by `id`. A cursor read before Inboxapp rebuilds its search index fails with `invalidCursor`: start again from the first page.\n\n`expand=contacts` embeds each suggestion's contacts, at most 1,000 a page: a page ends before the suggestion that would take it past 1,000.",
+        "smithy.api#paginated": {
+          "mode": "cursor",
+          "inputToken": "cursor",
+          "outputToken": "nextCursor",
+          "items": "data",
+          "pageSize": "limit"
+        }
+      }
+    },
+    "com.inboxapp.api#SuggestionDecisionContactIds": {
+      "type": "list",
+      "member": {
+        "target": "com.inboxapp.api#Cuid2"
+      }
+    },
+    "com.inboxapp.api#SuggestionDecisionKind": {
+      "type": "enum",
+      "members": {
+        "MERGE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "merge"
+          }
+        },
+        "DISMISS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "dismiss"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "`merge`: merge the contacts into one, with the choices below. `dismiss`: they're not the same person; every match among them is dismissed and not suggested again.",
+        "com.inboxapp.codegen#open": true
+      }
+    },
+    "com.inboxapp.api#SuggestionDecisionLeaveOut": {
+      "type": "list",
+      "member": {
+        "target": "com.inboxapp.api#Cuid2"
+      }
+    },
+    "com.inboxapp.api#SuggestionDecisionReplaceItem": {
       "type": "structure",
       "members": {
         "contactId": {
           "target": "com.inboxapp.api#Cuid2",
           "traits": {
-            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The contact of `contactIds` to take out of the merge."
+          }
+        },
+        "with": {
+          "target": "com.inboxapp.api#Cuid2",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The contact that merges in its place: one outside the suggestion, used once."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#SuggestionDecisionReplace": {
+      "type": "list",
+      "member": {
+        "target": "com.inboxapp.api#SuggestionDecisionReplaceItem"
+      }
+    },
+    "com.inboxapp.api#ContactsDecideSuggestionRequest": {
+      "type": "structure",
+      "members": {
+        "idempotencyKey": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpHeader": "Idempotency-Key",
+            "smithy.api#documentation": "Makes retries safe: a retry with the same key and body replays an accepted decision and never decides twice. A refused request can be tried again with the same key. Scoped to the team and the body, so the same key with a different body is a new decision. A dismissal is remembered for about 25 hours."
+          }
+        },
+        "suggestionId": {
+          "target": "com.inboxapp.api#Cuid2",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The suggestion's `id`."
+          }
+        },
+        "contactIds": {
+          "target": "com.inboxapp.api#SuggestionDecisionContactIds",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "Every contact of the suggestion as you read it, in any order. When the suggestion's contacts differ now, or change while the request runs, nothing changes and the request fails with `suggestionChanged`."
+          }
+        },
+        "decision": {
+          "target": "com.inboxapp.api#SuggestionDecisionKindInput",
+          "traits": {
             "smithy.api#required": {}
           }
         },
-        "expand": {
-          "target": "com.inboxapp.api#ContactsGetRequestExpand",
+        "keep": {
+          "target": "com.inboxapp.api#Cuid2",
           "traits": {
-            "smithy.api#httpQuery": "expand",
-            "smithy.api#documentation": "Related resources to embed next to their ID field, one path per key, at most 4."
+            "smithy.api#documentation": "`merge` only. The contact the others merge into: one of `contactIds`, or a `replace` contact's `with`. Defaults to the one Possible duplicates proposes."
+          }
+        },
+        "leaveOut": {
+          "target": "com.inboxapp.api#SuggestionDecisionLeaveOut",
+          "traits": {
+            "smithy.api#documentation": "`merge` only. Contacts of `contactIds` that stay as they are. Their matches with the merged contacts are dismissed."
+          }
+        },
+        "replace": {
+          "target": "com.inboxapp.api#SuggestionDecisionReplace",
+          "traits": {
+            "smithy.api#documentation": "`merge` only. Swaps contacts the way Replace… does in Possible duplicates."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#SuggestionDecided": {
+      "type": "structure",
+      "members": {
+        "suggestionId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "decision": {
+          "target": "com.inboxapp.api#SuggestionDecisionKind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "The decision was accepted. A merge lands in the background: follow it with `contact.deleted` and `contact.updated.profiles` (or `contact.updated`, to a webhook subscribed to it), or by reading the contacts."
+      }
+    },
+    "com.inboxapp.api#SuggestionNotFound": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#SuggestionNotFoundCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "suggestionNotFound"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 404
+      }
+    },
+    "com.inboxapp.api#SuggestionNotFoundCode": {
+      "type": "enum",
+      "members": {
+        "SUGGESTION_NOT_FOUND": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "suggestionNotFound"
           }
         }
       }
@@ -3933,6 +4542,489 @@
         }
       }
     },
+    "com.inboxapp.api#SuggestionChanged": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#SuggestionChangedCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "suggestionChanged"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 409
+      }
+    },
+    "com.inboxapp.api#SuggestionChangedCode": {
+      "type": "enum",
+      "members": {
+        "SUGGESTION_CHANGED": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "suggestionChanged"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#MergeBusy": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#MergeBusyCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "mergeBusy"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 409
+      }
+    },
+    "com.inboxapp.api#MergeBusyCode": {
+      "type": "enum",
+      "members": {
+        "MERGE_BUSY": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "mergeBusy"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#MergeRefused": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#MergeRefusedCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "com.inboxapp.api#MergeRefusedDetails",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "cannotMerge"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 409
+      }
+    },
+    "com.inboxapp.api#MergeRefusedCode": {
+      "type": "enum",
+      "members": {
+        "CANNOT_MERGE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "cannotMerge"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#MergeRefusedDetails": {
+      "type": "structure",
+      "members": {
+        "reason": {
+          "target": "com.inboxapp.api#MergeRefusedDetailsReason",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "`contactNotFound`: a contact was merged or deleted meanwhile. `invalidGroup`: the suggestion no longer joins the contacts as it did. Ignore reasons you don't know."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#MergeRefusedDetailsReason": {
+      "type": "enum",
+      "members": {
+        "CONTACT_NOT_FOUND": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contactNotFound"
+          }
+        },
+        "INVALID_GROUP": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "invalidGroup"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "`contactNotFound`: a contact was merged or deleted meanwhile. `invalidGroup`: the suggestion no longer joins the contacts as it did. Ignore reasons you don't know.",
+        "com.inboxapp.codegen#open": true
+      }
+    },
+    "com.inboxapp.api#InvalidChoice": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#InvalidChoiceCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "com.inboxapp.api#InvalidChoiceDetails",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "invalidChoice"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 422
+      }
+    },
+    "com.inboxapp.api#InvalidChoiceCode": {
+      "type": "enum",
+      "members": {
+        "INVALID_CHOICE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "invalidChoice"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#InvalidChoiceDetails": {
+      "type": "structure",
+      "members": {
+        "field": {
+          "target": "com.inboxapp.api#InvalidChoiceDetailsField",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#InvalidChoiceDetailsField": {
+      "type": "enum",
+      "members": {
+        "KEEP": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "keep"
+          }
+        },
+        "LEAVE_OUT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "leaveOut"
+          }
+        },
+        "REPLACE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "replace"
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#open": true
+      }
+    },
+    "com.inboxapp.api#CannotMerge": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#CannotMergeCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "com.inboxapp.api#CannotMergeDetails",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "cannotMerge"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 422
+      }
+    },
+    "com.inboxapp.api#CannotMergeCode": {
+      "type": "enum",
+      "members": {
+        "CANNOT_MERGE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "cannotMerge"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#CannotMergeDetails": {
+      "type": "structure",
+      "members": {
+        "reason": {
+          "target": "com.inboxapp.api#CannotMergeDetailsReason",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "`tooFew`: fewer than two contacts are left to merge. `tooMany`: more contacts than one merge takes. `split`: the contacts left aren't all joined by the suggestion. `tooManyApart`: leaving these contacts out dismisses more matches than one merge takes. `weaker`, `capped`, `unmatched`: the suggestion can't merge as it stands. Ignore reasons you don't know."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#CannotMergeDetailsReason": {
+      "type": "enum",
+      "members": {
+        "CAPPED": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "capped"
+          }
+        },
+        "TOO_MANY": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "tooMany"
+          }
+        },
+        "TOO_FEW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "tooFew"
+          }
+        },
+        "SPLIT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "split"
+          }
+        },
+        "WEAKER": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "weaker"
+          }
+        },
+        "TOO_MANY_APART": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "tooManyApart"
+          }
+        },
+        "UNMATCHED": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "unmatched"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "`tooFew`: fewer than two contacts are left to merge. `tooMany`: more contacts than one merge takes. `split`: the contacts left aren't all joined by the suggestion. `tooManyApart`: leaving these contacts out dismisses more matches than one merge takes. `weaker`, `capped`, `unmatched`: the suggestion can't merge as it stands. Ignore reasons you don't know.",
+        "com.inboxapp.codegen#open": true
+      }
+    },
+    "com.inboxapp.api#ContactsDecideSuggestion": {
+      "type": "operation",
+      "input": {
+        "target": "com.inboxapp.api#ContactsDecideSuggestionRequest"
+      },
+      "output": {
+        "target": "com.inboxapp.api#SuggestionDecided"
+      },
+      "errors": [
+        {
+          "target": "com.inboxapp.api#SuggestionNotFound"
+        },
+        {
+          "target": "com.inboxapp.api#ContactNotFound"
+        },
+        {
+          "target": "com.inboxapp.api#SuggestionChanged"
+        },
+        {
+          "target": "com.inboxapp.api#MergeBusy"
+        },
+        {
+          "target": "com.inboxapp.api#MergeRefused"
+        },
+        {
+          "target": "com.inboxapp.api#InvalidChoice"
+        },
+        {
+          "target": "com.inboxapp.api#CannotMerge"
+        },
+        {
+          "target": "com.inboxapp.api#SearchUnavailable"
+        }
+      ],
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/contacts/suggestions/decide",
+          "code": 202
+        },
+        "com.inboxapp.codegen#operationId": "contacts.decideSuggestion",
+        "com.inboxapp.codegen#operationName": "decideSuggestion",
+        "smithy.api#documentation": "Decide suggestion\n\nMerges a suggestion's contacts, or dismisses it, as Possible duplicates does. Name every contact of the suggestion in `contactIds` as you read it. The request compares them with the suggestion's contacts now, then checks its open matches once it holds their locks: when the contacts differ, or one joins, leaves or matches again while the request runs, nothing changes and the request fails with `suggestionChanged`, so read the suggestion again before you retry. A change since your read that leaves the same contacts isn't caught, even when it changes the `kind`. A suggestion is unlisted until the next rebuild settles a change to its contacts, so a `suggestionNotFound` right after a read can clear when you read it again.\n\n`merge` merges the contacts, and this API can't undo it: their profiles, tags and other CRM state move to the one kept, and the others are deleted. `keep`, `leaveOut` and `replace` change what merges, as Keep, Leave out and Replace… do. A merge is accepted at once and lands in the background, so a contact already in a merge that hasn't landed fails with `mergeBusy`.\n\n`dismiss` records that the contacts aren't the same person: every match among them is dismissed and isn't suggested again, and this API can't undo it.\n\n`202` once the decision is accepted. The optional `Idempotency-Key` header makes a retry safe: the same key and body replay an accepted decision and never decide twice, and a refused request can be tried again. The key is scoped to its body, so the same key with a different body is a new decision, never `idempotencyKeyReused`."
+      }
+    },
+    "com.inboxapp.api#ContactsGetRequestExpandItem": {
+      "type": "enum",
+      "members": {
+        "STATUS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "status"
+          }
+        },
+        "TAGS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "tags"
+          }
+        },
+        "ASSIGNEE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "assignee"
+          }
+        },
+        "SUGGESTIONS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "suggestions"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactsGetRequestExpand": {
+      "type": "list",
+      "member": {
+        "target": "com.inboxapp.api#ContactsGetRequestExpandItem"
+      }
+    },
+    "com.inboxapp.api#ContactsGetRequest": {
+      "type": "structure",
+      "members": {
+        "contactId": {
+          "target": "com.inboxapp.api#Cuid2",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {}
+          }
+        },
+        "expand": {
+          "target": "com.inboxapp.api#ContactsGetRequestExpand",
+          "traits": {
+            "smithy.api#httpQuery": "expand",
+            "smithy.api#documentation": "Related resources to embed next to their ID field, one path per key, at most 4."
+          }
+        }
+      }
+    },
     "com.inboxapp.api#ContactsGet": {
       "type": "operation",
       "input": {
@@ -3947,6 +5039,9 @@
         },
         {
           "target": "com.inboxapp.api#ContactNotFound"
+        },
+        {
+          "target": "com.inboxapp.api#SearchUnavailable"
         }
       ],
       "traits": {
@@ -3958,6 +5053,94 @@
         "com.inboxapp.codegen#operationId": "contacts.get",
         "com.inboxapp.codegen#operationName": "get",
         "smithy.api#documentation": "Get contact"
+      }
+    },
+    "com.inboxapp.api#ContactUpdatePhones": {
+      "type": "structure",
+      "members": {
+        "add": {
+          "target": "com.inboxapp.api#ContactUpdatePhonesAdd"
+        },
+        "remove": {
+          "target": "com.inboxapp.api#ContactUpdatePhonesRemove"
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "Numbers to add and remove. Adding one the contact already has changes nothing, and a number both added and removed stays; only numbers team members added can be removed. A request fails when it would grow the contact past 20 numbers members added, counting those a profile also publishes; a merge can leave more, and removals ignore the cap (up to 100 a request)."
+      }
+    },
+    "com.inboxapp.api#ContactUpdatePhonesAdd": {
+      "type": "list",
+      "member": {
+        "target": "smithy.api#String"
+      }
+    },
+    "com.inboxapp.api#ContactUpdatePhonesRemove": {
+      "type": "list",
+      "member": {
+        "target": "smithy.api#String"
+      }
+    },
+    "com.inboxapp.api#ContactUpdateSocials": {
+      "type": "structure",
+      "members": {
+        "add": {
+          "target": "com.inboxapp.api#ContactUpdateSocialsAdd"
+        },
+        "remove": {
+          "target": "com.inboxapp.api#ContactUpdateSocialsRemove"
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "Socials to add and remove. Adding one the contact already has changes nothing, and a social both added and removed stays; only socials team members added can be removed. A new contact, or one whose profile's username changes to the handle, can be merged into this one (Social Match), unless another contact's profile already held the social when it was added. An addition goes last among the socials members added, except one that replaces the single social a request removes, which takes its place. A request fails when it would grow the contact past 20 socials members added, counting those a profile also holds; a merge can leave more, and removals ignore the cap (up to 100 a request). A phone change sends `contact.updated.phoneNumbers` and a social change sends `contact.updated.profiles`, or `contact.updated` to a webhook subscribed to it."
+      }
+    },
+    "com.inboxapp.api#ContactUpdateSocialsAddItem": {
+      "type": "structure",
+      "members": {
+        "kind": {
+          "target": "com.inboxapp.api#SocialKind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "handle": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "A `@handle`, a bare handle, or a link to the profile."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdateSocialsAdd": {
+      "type": "list",
+      "member": {
+        "target": "com.inboxapp.api#ContactUpdateSocialsAddItem"
+      }
+    },
+    "com.inboxapp.api#ContactUpdateSocialsRemoveItem": {
+      "type": "structure",
+      "members": {
+        "kind": {
+          "target": "com.inboxapp.api#SocialKind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "handle": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "A `@handle`, a bare handle, or a link to the profile."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdateSocialsRemove": {
+      "type": "list",
+      "member": {
+        "target": "com.inboxapp.api#ContactUpdateSocialsRemoveItem"
       }
     },
     "com.inboxapp.api#ContactsUpdateRequest": {
@@ -3995,14 +5178,114 @@
             "com.inboxapp.codegen#nullable": {},
             "smithy.api#documentation": "The default assignee of this contact's threads that have none of their own."
           }
+        },
+        "phones": {
+          "target": "com.inboxapp.api#ContactUpdatePhones",
+          "traits": {
+            "smithy.api#documentation": "Numbers to add and remove. Adding one the contact already has changes nothing, and a number both added and removed stays; only numbers team members added can be removed. A request fails when it would grow the contact past 20 numbers members added, counting those a profile also publishes; a merge can leave more, and removals ignore the cap (up to 100 a request)."
+          }
+        },
+        "socials": {
+          "target": "com.inboxapp.api#ContactUpdateSocials",
+          "traits": {
+            "smithy.api#documentation": "Socials to add and remove. Adding one the contact already has changes nothing, and a social both added and removed stays; only socials team members added can be removed. A new contact, or one whose profile's username changes to the handle, can be merged into this one (Social Match), unless another contact's profile already held the social when it was added. An addition goes last among the socials members added, except one that replaces the single social a request removes, which takes its place. A request fails when it would grow the contact past 20 socials members added, counting those a profile also holds; a merge can leave more, and removals ignore the cap (up to 100 a request). A phone change sends `contact.updated.phoneNumbers` and a social change sends `contact.updated.profiles`, or `contact.updated` to a webhook subscribed to it."
+          }
         }
       }
     },
-    "com.inboxapp.api#WorkspaceLocked": {
+    "com.inboxapp.api#ContactsUpdate": {
+      "type": "operation",
+      "input": {
+        "target": "com.inboxapp.api#ContactsUpdateRequest"
+      },
+      "output": {
+        "target": "com.inboxapp.api#Contact"
+      },
+      "errors": [
+        {
+          "target": "com.inboxapp.api#PlatformNotAvailable"
+        },
+        {
+          "target": "com.inboxapp.api#ContactNotFound"
+        }
+      ],
+      "traits": {
+        "smithy.api#http": {
+          "method": "PATCH",
+          "uri": "/contacts/{contactId}",
+          "code": 200
+        },
+        "com.inboxapp.codegen#operationId": "contacts.update",
+        "com.inboxapp.codegen#operationName": "update",
+        "smithy.api#documentation": "Update contact"
+      }
+    },
+    "com.inboxapp.api#ContactMergeContactIds": {
+      "type": "list",
+      "member": {
+        "target": "com.inboxapp.api#Cuid2"
+      }
+    },
+    "com.inboxapp.api#ContactsMergeRequest": {
+      "type": "structure",
+      "members": {
+        "contactId": {
+          "target": "com.inboxapp.api#Cuid2",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The contact that's kept. `contactIds` merge into it."
+          }
+        },
+        "idempotencyKey": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpHeader": "Idempotency-Key",
+            "smithy.api#documentation": "Makes retries safe: a retry with the same key and body replays an accepted merge and never merges twice. A refused attempt can be tried again with the same key. Scoped to the team and the body."
+          }
+        },
+        "contactIds": {
+          "target": "com.inboxapp.api#ContactMergeContactIds",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The contacts to merge into the kept one, each once, at most 9, in order. Where the kept contact has no status, assignee, valuation or single-valued custom attribute, it takes the first of theirs that has one. Their notes are appended to its notes in this order. Their tags, multi-valued custom attributes, profiles and phone numbers all move to it."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#MergeAccepted": {
+      "type": "structure",
+      "members": {
+        "contactId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The contact the others merge into."
+          }
+        },
+        "contactIds": {
+          "target": "com.inboxapp.api#MergeAcceptedContactIds",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The contacts merging into it."
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "The merge was accepted. It lands in the background: follow it with `contact.deleted` and `contact.updated.*` (or `contact.updated`), or by reading the contact."
+      }
+    },
+    "com.inboxapp.api#MergeAcceptedContactIds": {
+      "type": "list",
+      "member": {
+        "target": "smithy.api#String"
+      }
+    },
+    "com.inboxapp.api#SameContact": {
       "type": "structure",
       "members": {
         "code": {
-          "target": "com.inboxapp.api#WorkspaceLockedCode",
+          "target": "com.inboxapp.api#SameContactCode",
           "traits": {
             "smithy.api#required": {}
           }
@@ -4029,28 +5312,1073 @@
       "traits": {
         "com.inboxapp.codegen#errorMatchers": [
           {
-            "code": "workspaceLocked"
+            "code": "sameContact"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 422
+      }
+    },
+    "com.inboxapp.api#SameContactCode": {
+      "type": "enum",
+      "members": {
+        "SAME_CONTACT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "sameContact"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactsMerge": {
+      "type": "operation",
+      "input": {
+        "target": "com.inboxapp.api#ContactsMergeRequest"
+      },
+      "output": {
+        "target": "com.inboxapp.api#MergeAccepted"
+      },
+      "errors": [
+        {
+          "target": "com.inboxapp.api#ContactNotFound"
+        },
+        {
+          "target": "com.inboxapp.api#MergeBusy"
+        },
+        {
+          "target": "com.inboxapp.api#SameContact"
+        }
+      ],
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/contacts/{contactId}/merge",
+          "code": 202
+        },
+        "com.inboxapp.codegen#operationId": "contacts.merge",
+        "com.inboxapp.codegen#operationName": "merge",
+        "smithy.api#documentation": "Merge contacts\n\nMerges `contactIds` into the contact `contactId` names, which is kept: their profiles, tags and other CRM state move to it, and they are deleted. It merges whether or not they're suggested as the same person, and this API can't undo it.\n\n`202` once the merge is accepted. It lands in the background, so a contact already in a merge that hasn't landed fails with `mergeBusy`. The contacts merged away send `contact.deleted` with `mergedInto`, and the kept one sends `contact.updated.*` for the status, tags, assignee, valuation, notes, phone numbers and profiles it gained, or one `contact.updated` to a webhook subscribed to it; custom attributes send none. `.phoneNumbers` covers the numbers members added that it carried over, and a moved profile that publishes a phone number sends `.profiles`.\n\nThe optional `Idempotency-Key` header makes a retry safe: the same key and body replay an accepted merge and never merge twice, and a refused attempt can be tried again."
+      }
+    },
+    "com.inboxapp.api#ContactsLinkProfileRequest": {
+      "type": "structure",
+      "members": {
+        "contactId": {
+          "target": "com.inboxapp.api#Cuid2",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {}
+          }
+        },
+        "profileId": {
+          "target": "com.inboxapp.api#Cuid2",
+          "traits": {
+            "smithy.api#documentation": "A profile's `id`, such as one on another contact's `profiles` or a message's `profileId`. Leave out `platform` and `username` with it."
+          }
+        },
+        "platform": {
+          "target": "com.inboxapp.api#Platform",
+          "traits": {
+            "smithy.api#documentation": "The platform `username` is on. Set with `username`, and leave out `profileId`."
+          }
+        },
+        "username": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#documentation": "The person's username on `platform`, without a display prefix such as `@`. On LinkedIn, what follows `/in/` in their profile URL. On WhatsApp and iMessage, their number in international format, such as `+14155550123`. Looked up live through one of the team's account links on `platform`."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#PlanRequired": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#PlanRequiredCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "com.inboxapp.api#PlanRequiredDetails",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "planRequired"
           }
         ],
         "smithy.api#error": "client",
         "smithy.api#httpError": 403
       }
     },
-    "com.inboxapp.api#WorkspaceLockedCode": {
+    "com.inboxapp.api#PlanRequiredCode": {
       "type": "enum",
       "members": {
-        "WORKSPACE_LOCKED": {
+        "PLAN_REQUIRED": {
           "target": "smithy.api#Unit",
           "traits": {
-            "smithy.api#enumValue": "workspaceLocked"
+            "smithy.api#enumValue": "planRequired"
           }
         }
       }
     },
-    "com.inboxapp.api#ContactsUpdate": {
+    "com.inboxapp.api#PlanRequiredDetails": {
+      "type": "structure",
+      "members": {
+        "feature": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ProfileNotFound": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#ProfileNotFoundCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "profileNotFound"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 404
+      }
+    },
+    "com.inboxapp.api#ProfileNotFoundCode": {
+      "type": "enum",
+      "members": {
+        "PROFILE_NOT_FOUND": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "profileNotFound"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ProfileOnAnotherContact": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#ProfileOnAnotherContactCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "com.inboxapp.api#ProfileOnAnotherContactDetails",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "profileOnAnotherContact"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 409
+      }
+    },
+    "com.inboxapp.api#ProfileOnAnotherContactCode": {
+      "type": "enum",
+      "members": {
+        "PROFILE_ON_ANOTHER_CONTACT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "profileOnAnotherContact"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ProfileOnAnotherContactDetails": {
+      "type": "structure",
+      "members": {
+        "contactId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "com.inboxapp.codegen#nullable": {},
+            "smithy.api#documentation": "The contact holding the profile, to merge with `POST /contacts/{contactId}/merge`. Null when it's a contact the API doesn't show, such as one on a platform your team can't use."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#AccountLinkDisconnected": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#AccountLinkDisconnectedCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "com.inboxapp.api#AccountLinkDisconnectedDetails",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "accountLinkDisconnected"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 409
+      }
+    },
+    "com.inboxapp.api#AccountLinkDisconnectedCode": {
+      "type": "enum",
+      "members": {
+        "ACCOUNT_LINK_DISCONNECTED": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "accountLinkDisconnected"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#AccountLinkDisconnectedDetails": {
+      "type": "structure",
+      "members": {
+        "accountLinkId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "status": {
+          "target": "com.inboxapp.api#AccountLinkDisconnectedDetailsStatus",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "`active` sends and syncs. `paused` is stopped for the reasons in `pauseReasons`, and resumes once none remain. `offline` lost its connection to the platform and must be reconnected in Inboxapp."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#AccountLinkDisconnectedDetailsStatus": {
+      "type": "enum",
+      "members": {
+        "ACTIVE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "active"
+          }
+        },
+        "OFFLINE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "offline"
+          }
+        },
+        "PAUSED": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "paused"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "`active` sends and syncs. `paused` is stopped for the reasons in `pauseReasons`, and resumes once none remain. `offline` lost its connection to the platform and must be reconnected in Inboxapp.",
+        "com.inboxapp.codegen#open": true
+      }
+    },
+    "com.inboxapp.api#IntegrationSetupRequired": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#IntegrationSetupRequiredCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "com.inboxapp.api#IntegrationSetupRequiredDetails",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "integrationSetupRequired"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 409
+      }
+    },
+    "com.inboxapp.api#IntegrationSetupRequiredCode": {
+      "type": "enum",
+      "members": {
+        "INTEGRATION_SETUP_REQUIRED": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "integrationSetupRequired"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#IntegrationSetupRequiredDetails": {
+      "type": "structure",
+      "members": {
+        "accountLinkId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#NoAccountLink": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#NoAccountLinkCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "com.inboxapp.api#NoAccountLinkDetails",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "noAccountLink"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 422
+      }
+    },
+    "com.inboxapp.api#NoAccountLinkCode": {
+      "type": "enum",
+      "members": {
+        "NO_ACCOUNT_LINK": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "noAccountLink"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#NoAccountLinkDetails": {
+      "type": "structure",
+      "members": {
+        "platform": {
+          "target": "com.inboxapp.api#Platform",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#CapabilityNotSupported": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#CapabilityNotSupportedCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "com.inboxapp.api#CapabilityNotSupportedDetails",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "capabilityNotSupported"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 422
+      }
+    },
+    "com.inboxapp.api#CapabilityNotSupportedCode": {
+      "type": "enum",
+      "members": {
+        "CAPABILITY_NOT_SUPPORTED": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "capabilityNotSupported"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#CapabilityNotSupportedDetails": {
+      "type": "structure",
+      "members": {
+        "capability": {
+          "target": "com.inboxapp.api#CapabilityNotSupportedDetailsCapability",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#CapabilityNotSupportedDetailsCapability": {
+      "type": "enum",
+      "members": {
+        "MESSAGE_SEND": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "message:send"
+          }
+        },
+        "MESSAGE_EDIT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "message:edit"
+          }
+        },
+        "MESSAGE_DELETE_SELF": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "message:delete:self"
+          }
+        },
+        "MESSAGE_UNSEND": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "message:unsend"
+          }
+        },
+        "MESSAGE_REACT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "message:react"
+          }
+        },
+        "MESSAGE_REPLY": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "message:reply"
+          }
+        },
+        "MESSAGE_FORWARD": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "message:forward"
+          }
+        },
+        "MESSAGE_ANSWER": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "message:answer"
+          }
+        },
+        "MESSAGE_POLL": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "message:poll"
+          }
+        },
+        "MESSAGE_EVENT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "message:event"
+          }
+        },
+        "MESSAGE_CONTACT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "message:contact"
+          }
+        },
+        "MESSAGE_LOCATION": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "message:location"
+          }
+        },
+        "MESSAGE_CALLBACK": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "message:callback"
+          }
+        },
+        "MEDIA_IMAGE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "media:image"
+          }
+        },
+        "MEDIA_VIDEO": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "media:video"
+          }
+        },
+        "MEDIA_GIF": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "media:gif"
+          }
+        },
+        "MEDIA_FILE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "media:file"
+          }
+        },
+        "MEDIA_AUDIO": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "media:audio"
+          }
+        },
+        "MEDIA_STICKER": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "media:sticker"
+          }
+        },
+        "THREAD_TYPING_SEND": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "thread:typing:send"
+          }
+        },
+        "THREAD_TYPING_RECEIVE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "thread:typing:receive"
+          }
+        },
+        "THREAD_SEEN_RECEIVE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "thread:seen:receive"
+          }
+        },
+        "THREAD_SEEN_SEND": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "thread:seen:send"
+          }
+        },
+        "THREAD_MESSAGE_REQUESTS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "thread:message-requests"
+          }
+        },
+        "THREAD_DELETE_REMOTE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "thread:delete:remote"
+          }
+        },
+        "DIRECTORY_TYPEAHEAD": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "directory:typeahead"
+          }
+        },
+        "THREAD_ARCHIVE_OBSERVE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "thread:archive:observe"
+          }
+        },
+        "THREAD_ARCHIVE_MUTATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "thread:archive:mutate"
+          }
+        },
+        "THREAD_READ_OBSERVE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "thread:read:observe"
+          }
+        },
+        "THREAD_READ_MUTATE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "thread:read:mutate"
+          }
+        },
+        "THREAD_FOLDERS_IMPORT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "thread:folders:import"
+          }
+        },
+        "PROFILE_FOLLOW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "profile:follow"
+          }
+        },
+        "PROFILE_UNFOLLOW": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "profile:unfollow"
+          }
+        },
+        "PROFILE_CONNECT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "profile:connect"
+          }
+        },
+        "PROFILE_CONNECT_NOTE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "profile:connect:note"
+          }
+        },
+        "PROFILE_RESOLVE_ID": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "profile:resolve:id"
+          }
+        },
+        "PROFILE_RESOLVE_USERNAME": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "profile:resolve:username"
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#open": true
+      }
+    },
+    "com.inboxapp.api#ProfileLookupRateLimited": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#ProfileLookupRateLimitedCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "com.inboxapp.api#ProfileLookupRateLimitedDetails",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "profileLookupRateLimited"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 429,
+        "smithy.api#retryable": {
+          "throttling": true
+        }
+      }
+    },
+    "com.inboxapp.api#ProfileLookupRateLimitedCode": {
+      "type": "enum",
+      "members": {
+        "PROFILE_LOOKUP_RATE_LIMITED": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "profileLookupRateLimited"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ProfileLookupRateLimitedDetails": {
+      "type": "structure",
+      "members": {
+        "window": {
+          "target": "com.inboxapp.api#ProfileLookupRateLimitedDetailsWindow",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "limit": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "resetAt": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ProfileLookupRateLimitedDetailsWindow": {
+      "type": "enum",
+      "members": {
+        "MINUTE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "minute"
+          }
+        },
+        "HOUR": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "hour"
+          }
+        },
+        "DAY": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "day"
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#open": true
+      }
+    },
+    "com.inboxapp.api#PlatformRateLimited": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#PlatformRateLimitedCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "com.inboxapp.api#PlatformRateLimitedDetails",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "`window`, `limit` and `resetAt` are present when Inboxapp's own limit on calls to the platform as this account link was reached, rather than the platform's."
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "platformRateLimited"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 429,
+        "smithy.api#retryable": {
+          "throttling": true
+        }
+      }
+    },
+    "com.inboxapp.api#PlatformRateLimitedCode": {
+      "type": "enum",
+      "members": {
+        "PLATFORM_RATE_LIMITED": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "platformRateLimited"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#PlatformRateLimitedDetails": {
+      "type": "structure",
+      "members": {
+        "retryAfterSeconds": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#required": {},
+            "com.inboxapp.codegen#nullable": {}
+          }
+        },
+        "window": {
+          "target": "com.inboxapp.api#PlatformRateLimitedDetailsWindow"
+        },
+        "limit": {
+          "target": "smithy.api#Integer"
+        },
+        "resetAt": {
+          "target": "smithy.api#String"
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "`window`, `limit` and `resetAt` are present when Inboxapp's own limit on calls to the platform as this account link was reached, rather than the platform's."
+      }
+    },
+    "com.inboxapp.api#PlatformRateLimitedDetailsWindow": {
+      "type": "enum",
+      "members": {
+        "MINUTE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "minute"
+          }
+        },
+        "HOUR": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "hour"
+          }
+        },
+        "DAY": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "day"
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#open": true
+      }
+    },
+    "com.inboxapp.api#PlatformError": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#PlatformErrorCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "platformError"
+          }
+        ],
+        "smithy.api#error": "server",
+        "smithy.api#httpError": 502,
+        "smithy.api#retryable": {}
+      }
+    },
+    "com.inboxapp.api#PlatformErrorCode": {
+      "type": "enum",
+      "members": {
+        "PLATFORM_ERROR": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "platformError"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#PlatformUnavailable": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#PlatformUnavailableCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "com.inboxapp.api#PlatformUnavailableDetails",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "platformUnavailable"
+          }
+        ],
+        "smithy.api#error": "server",
+        "smithy.api#httpError": 503,
+        "smithy.api#retryable": {}
+      }
+    },
+    "com.inboxapp.api#PlatformUnavailableCode": {
+      "type": "enum",
+      "members": {
+        "PLATFORM_UNAVAILABLE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "platformUnavailable"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#PlatformUnavailableDetails": {
+      "type": "structure",
+      "members": {
+        "retryAfterSeconds": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#required": {},
+            "com.inboxapp.codegen#nullable": {}
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactsLinkProfile": {
       "type": "operation",
       "input": {
-        "target": "com.inboxapp.api#ContactsUpdateRequest"
+        "target": "com.inboxapp.api#ContactsLinkProfileRequest"
       },
       "output": {
         "target": "com.inboxapp.api#Contact"
@@ -4060,21 +6388,383 @@
           "target": "com.inboxapp.api#PlatformNotAvailable"
         },
         {
-          "target": "com.inboxapp.api#WorkspaceLocked"
+          "target": "com.inboxapp.api#PlanRequired"
         },
         {
           "target": "com.inboxapp.api#ContactNotFound"
+        },
+        {
+          "target": "com.inboxapp.api#ProfileNotFound"
+        },
+        {
+          "target": "com.inboxapp.api#ProfileOnAnotherContact"
+        },
+        {
+          "target": "com.inboxapp.api#AccountLinkDisconnected"
+        },
+        {
+          "target": "com.inboxapp.api#IntegrationSetupRequired"
+        },
+        {
+          "target": "com.inboxapp.api#NoAccountLink"
+        },
+        {
+          "target": "com.inboxapp.api#CapabilityNotSupported"
+        },
+        {
+          "target": "com.inboxapp.api#ProfileLookupRateLimited"
+        },
+        {
+          "target": "com.inboxapp.api#PlatformRateLimited"
+        },
+        {
+          "target": "com.inboxapp.api#PlatformError"
+        },
+        {
+          "target": "com.inboxapp.api#PlatformUnavailable"
         }
       ],
       "traits": {
         "smithy.api#http": {
-          "method": "PATCH",
-          "uri": "/contacts/{contactId}",
+          "method": "POST",
+          "uri": "/contacts/{contactId}/profiles",
           "code": 200
         },
-        "com.inboxapp.codegen#operationId": "contacts.update",
-        "com.inboxapp.codegen#operationName": "update",
-        "smithy.api#documentation": "Update contact"
+        "com.inboxapp.codegen#operationId": "contacts.linkProfile",
+        "com.inboxapp.codegen#operationName": "linkProfile",
+        "smithy.api#documentation": "Link profile to contact\n\nAdds a person's profile to the contact, as adding a profile does in the app, and answers the contact. Name the profile by `profileId` alone, or by `platform` and `username` together, never both. A profile already on the contact changes nothing. A profile on another of the team's contacts stays there and fails with `profileOnAnotherContact`: to put the two together, merge them with `POST /contacts/{contactId}/merge`.\n\nA `username`, and a `profileId` none of the team's contacts holds, need the Advanced API add-on, and an active account link on its platform that can look people up (else `noAccountLink`). A `username` is always looked up live through that account link, since a username can move to someone else: it needs looking up people enabled for the team (else `capabilityNotSupported`), and each lookup spends the team's limit of 20 lookups per minute, 300 per hour and 1500 per day, and the account link's 20 calls to the platform per minute, 300 per hour and 1500 per day, shared with Look up people. A `profileId` spends neither.\n\nThe contact sends `contact.updated.profiles` (or `contact.updated`, to a webhook subscribed to it) when the profile joins it, and nothing when it was already there."
+      }
+    },
+    "com.inboxapp.api#ContactsUnlinkProfileRequest": {
+      "type": "structure",
+      "members": {
+        "contactId": {
+          "target": "com.inboxapp.api#Cuid2",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {}
+          }
+        },
+        "profileId": {
+          "target": "com.inboxapp.api#Cuid2",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {}
+          }
+        },
+        "idempotencyKey": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#httpHeader": "Idempotency-Key",
+            "smithy.api#documentation": "Names the new contact, so a retry with the same key answers with the contact the first request made and never unlinks twice. Scoped to the team and the path's contact and profile."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ProfileUnlinked": {
+      "type": "structure",
+      "members": {
+        "contact": {
+          "target": "com.inboxapp.api#Contact",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The contact the profile was unlinked from."
+          }
+        },
+        "unlinked": {
+          "target": "com.inboxapp.api#Contact",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The new contact that holds the profile now, with none of `contact`'s CRM state."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ProfileNotLinked": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#ProfileNotLinkedCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "profileNotLinked"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 404
+      }
+    },
+    "com.inboxapp.api#ProfileNotLinkedCode": {
+      "type": "enum",
+      "members": {
+        "PROFILE_NOT_LINKED": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "profileNotLinked"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#LastProfile": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#LastProfileCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "lastProfile"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 422
+      }
+    },
+    "com.inboxapp.api#LastProfileCode": {
+      "type": "enum",
+      "members": {
+        "LAST_PROFILE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "lastProfile"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#LastVisibleProfile": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#LastVisibleProfileCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "lastVisibleProfile"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 422
+      }
+    },
+    "com.inboxapp.api#LastVisibleProfileCode": {
+      "type": "enum",
+      "members": {
+        "LAST_VISIBLE_PROFILE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "lastVisibleProfile"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ProfileHidden": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#ProfileHiddenCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "profileHidden"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 422
+      }
+    },
+    "com.inboxapp.api#ProfileHiddenCode": {
+      "type": "enum",
+      "members": {
+        "PROFILE_HIDDEN": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "profileHidden"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#IdempotencyKeyReused": {
+      "type": "structure",
+      "members": {
+        "code": {
+          "target": "com.inboxapp.api#IdempotencyKeyReusedCode",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "details": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "requestId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#errorMatchers": [
+          {
+            "code": "idempotencyKeyReused"
+          }
+        ],
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 422
+      }
+    },
+    "com.inboxapp.api#IdempotencyKeyReusedCode": {
+      "type": "enum",
+      "members": {
+        "IDEMPOTENCY_KEY_REUSED": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "idempotencyKeyReused"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactsUnlinkProfile": {
+      "type": "operation",
+      "input": {
+        "target": "com.inboxapp.api#ContactsUnlinkProfileRequest"
+      },
+      "output": {
+        "target": "com.inboxapp.api#ProfileUnlinked"
+      },
+      "errors": [
+        {
+          "target": "com.inboxapp.api#PlatformNotAvailable"
+        },
+        {
+          "target": "com.inboxapp.api#ContactNotFound"
+        },
+        {
+          "target": "com.inboxapp.api#ProfileNotLinked"
+        },
+        {
+          "target": "com.inboxapp.api#LastProfile"
+        },
+        {
+          "target": "com.inboxapp.api#LastVisibleProfile"
+        },
+        {
+          "target": "com.inboxapp.api#ProfileHidden"
+        },
+        {
+          "target": "com.inboxapp.api#IdempotencyKeyReused"
+        }
+      ],
+      "traits": {
+        "smithy.api#http": {
+          "method": "DELETE",
+          "uri": "/contacts/{contactId}/profiles/{profileId}",
+          "code": 200
+        },
+        "com.inboxapp.codegen#operationId": "contacts.unlinkProfile",
+        "com.inboxapp.codegen#operationName": "unlinkProfile",
+        "smithy.api#documentation": "Unlink profile from contact\n\nMoves one of the contact's profiles to a new contact of its own, as Unlink does in the app, and answers both. The contact keeps its CRM state, and the new contact starts with none. The two aren't suggested as the same person again.\n\nA contact keeps at least one profile your team can see: unlinking its only profile fails with `lastProfile`, and one whose contact would be left with only bots or profiles on platforms your team can't use fails with `lastVisibleProfile`. A bot profile fails with `profileHidden`, since its own contact couldn't be shown, and a profile on a platform your team can't use fails with `platformNotAvailable`.\n\nThe new contact sends `contact.created`, and both send `contact.updated.profiles` (or `contact.updated`, to a webhook subscribed to it). The optional `Idempotency-Key` header names the new contact, scoped to the team and the path. A retry with the same key answers with the contact the first request made, and never unlinks twice, while that contact still holds the profile. Once that contact is merged back into the one it came from, the key fails with `idempotencyKeyReused`, and once the contact you unlinked from is merged away, a retry fails with `404`."
       }
     },
     "com.inboxapp.api#ContactsAddTagRequest": {
@@ -4159,9 +6849,6 @@
           "target": "com.inboxapp.api#PlatformNotAvailable"
         },
         {
-          "target": "com.inboxapp.api#WorkspaceLocked"
-        },
-        {
           "target": "com.inboxapp.api#ContactNotFound"
         },
         {
@@ -4210,9 +6897,6 @@
       "errors": [
         {
           "target": "com.inboxapp.api#PlatformNotAvailable"
-        },
-        {
-          "target": "com.inboxapp.api#WorkspaceLocked"
         },
         {
           "target": "com.inboxapp.api#ContactNotFound"
@@ -4736,725 +7420,6 @@
       "type": "list",
       "member": {
         "target": "com.inboxapp.api#PeopleSearchFailure"
-      }
-    },
-    "com.inboxapp.api#PlanRequired": {
-      "type": "structure",
-      "members": {
-        "code": {
-          "target": "com.inboxapp.api#PlanRequiredCode",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "message": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "details": {
-          "target": "com.inboxapp.api#PlanRequiredDetails",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "requestId": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        }
-      },
-      "traits": {
-        "com.inboxapp.codegen#errorMatchers": [
-          {
-            "code": "planRequired"
-          }
-        ],
-        "smithy.api#error": "client",
-        "smithy.api#httpError": 403
-      }
-    },
-    "com.inboxapp.api#PlanRequiredCode": {
-      "type": "enum",
-      "members": {
-        "PLAN_REQUIRED": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "planRequired"
-          }
-        }
-      }
-    },
-    "com.inboxapp.api#PlanRequiredDetails": {
-      "type": "structure",
-      "members": {
-        "feature": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        }
-      }
-    },
-    "com.inboxapp.api#AccountLinkDisconnected": {
-      "type": "structure",
-      "members": {
-        "code": {
-          "target": "com.inboxapp.api#AccountLinkDisconnectedCode",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "message": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "details": {
-          "target": "com.inboxapp.api#AccountLinkDisconnectedDetails",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "requestId": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        }
-      },
-      "traits": {
-        "com.inboxapp.codegen#errorMatchers": [
-          {
-            "code": "accountLinkDisconnected"
-          }
-        ],
-        "smithy.api#error": "client",
-        "smithy.api#httpError": 409
-      }
-    },
-    "com.inboxapp.api#AccountLinkDisconnectedCode": {
-      "type": "enum",
-      "members": {
-        "ACCOUNT_LINK_DISCONNECTED": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "accountLinkDisconnected"
-          }
-        }
-      }
-    },
-    "com.inboxapp.api#AccountLinkDisconnectedDetails": {
-      "type": "structure",
-      "members": {
-        "accountLinkId": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "status": {
-          "target": "com.inboxapp.api#AccountLinkDisconnectedDetailsStatus",
-          "traits": {
-            "smithy.api#required": {},
-            "smithy.api#documentation": "`active` sends and syncs. `paused` is stopped for the reasons in `pauseReasons`, and resumes once none remain. `offline` lost its connection to the platform and must be reconnected in Inboxapp."
-          }
-        }
-      }
-    },
-    "com.inboxapp.api#AccountLinkDisconnectedDetailsStatus": {
-      "type": "enum",
-      "members": {
-        "ACTIVE": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "active"
-          }
-        },
-        "OFFLINE": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "offline"
-          }
-        },
-        "PAUSED": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "paused"
-          }
-        }
-      },
-      "traits": {
-        "smithy.api#documentation": "`active` sends and syncs. `paused` is stopped for the reasons in `pauseReasons`, and resumes once none remain. `offline` lost its connection to the platform and must be reconnected in Inboxapp.",
-        "com.inboxapp.codegen#open": true
-      }
-    },
-    "com.inboxapp.api#IntegrationSetupRequired": {
-      "type": "structure",
-      "members": {
-        "code": {
-          "target": "com.inboxapp.api#IntegrationSetupRequiredCode",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "message": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "details": {
-          "target": "com.inboxapp.api#IntegrationSetupRequiredDetails",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "requestId": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        }
-      },
-      "traits": {
-        "com.inboxapp.codegen#errorMatchers": [
-          {
-            "code": "integrationSetupRequired"
-          }
-        ],
-        "smithy.api#error": "client",
-        "smithy.api#httpError": 409
-      }
-    },
-    "com.inboxapp.api#IntegrationSetupRequiredCode": {
-      "type": "enum",
-      "members": {
-        "INTEGRATION_SETUP_REQUIRED": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "integrationSetupRequired"
-          }
-        }
-      }
-    },
-    "com.inboxapp.api#IntegrationSetupRequiredDetails": {
-      "type": "structure",
-      "members": {
-        "accountLinkId": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        }
-      }
-    },
-    "com.inboxapp.api#CapabilityNotSupported": {
-      "type": "structure",
-      "members": {
-        "code": {
-          "target": "com.inboxapp.api#CapabilityNotSupportedCode",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "message": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "details": {
-          "target": "com.inboxapp.api#CapabilityNotSupportedDetails",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "requestId": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        }
-      },
-      "traits": {
-        "com.inboxapp.codegen#errorMatchers": [
-          {
-            "code": "capabilityNotSupported"
-          }
-        ],
-        "smithy.api#error": "client",
-        "smithy.api#httpError": 422
-      }
-    },
-    "com.inboxapp.api#CapabilityNotSupportedCode": {
-      "type": "enum",
-      "members": {
-        "CAPABILITY_NOT_SUPPORTED": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "capabilityNotSupported"
-          }
-        }
-      }
-    },
-    "com.inboxapp.api#CapabilityNotSupportedDetails": {
-      "type": "structure",
-      "members": {
-        "capability": {
-          "target": "com.inboxapp.api#CapabilityNotSupportedDetailsCapability",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        }
-      }
-    },
-    "com.inboxapp.api#CapabilityNotSupportedDetailsCapability": {
-      "type": "enum",
-      "members": {
-        "MESSAGE_SEND": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "message:send"
-          }
-        },
-        "MESSAGE_EDIT": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "message:edit"
-          }
-        },
-        "MESSAGE_DELETE_SELF": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "message:delete:self"
-          }
-        },
-        "MESSAGE_UNSEND": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "message:unsend"
-          }
-        },
-        "MESSAGE_REACT": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "message:react"
-          }
-        },
-        "MESSAGE_REPLY": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "message:reply"
-          }
-        },
-        "MESSAGE_FORWARD": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "message:forward"
-          }
-        },
-        "MESSAGE_ANSWER": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "message:answer"
-          }
-        },
-        "MESSAGE_POLL": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "message:poll"
-          }
-        },
-        "MESSAGE_EVENT": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "message:event"
-          }
-        },
-        "MESSAGE_CONTACT": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "message:contact"
-          }
-        },
-        "MESSAGE_LOCATION": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "message:location"
-          }
-        },
-        "MESSAGE_CALLBACK": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "message:callback"
-          }
-        },
-        "MEDIA_IMAGE": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "media:image"
-          }
-        },
-        "MEDIA_VIDEO": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "media:video"
-          }
-        },
-        "MEDIA_GIF": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "media:gif"
-          }
-        },
-        "MEDIA_FILE": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "media:file"
-          }
-        },
-        "MEDIA_AUDIO": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "media:audio"
-          }
-        },
-        "MEDIA_STICKER": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "media:sticker"
-          }
-        },
-        "THREAD_TYPING_SEND": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "thread:typing:send"
-          }
-        },
-        "THREAD_TYPING_RECEIVE": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "thread:typing:receive"
-          }
-        },
-        "THREAD_SEEN_RECEIVE": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "thread:seen:receive"
-          }
-        },
-        "THREAD_SEEN_SEND": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "thread:seen:send"
-          }
-        },
-        "THREAD_MESSAGE_REQUESTS": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "thread:message-requests"
-          }
-        },
-        "THREAD_DELETE_REMOTE": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "thread:delete:remote"
-          }
-        },
-        "DIRECTORY_TYPEAHEAD": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "directory:typeahead"
-          }
-        },
-        "THREAD_ARCHIVE_OBSERVE": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "thread:archive:observe"
-          }
-        },
-        "THREAD_ARCHIVE_MUTATE": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "thread:archive:mutate"
-          }
-        },
-        "THREAD_READ_OBSERVE": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "thread:read:observe"
-          }
-        },
-        "THREAD_READ_MUTATE": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "thread:read:mutate"
-          }
-        },
-        "THREAD_FOLDERS_IMPORT": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "thread:folders:import"
-          }
-        },
-        "PROFILE_FOLLOW": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "profile:follow"
-          }
-        },
-        "PROFILE_UNFOLLOW": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "profile:unfollow"
-          }
-        },
-        "PROFILE_CONNECT": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "profile:connect"
-          }
-        },
-        "PROFILE_CONNECT_NOTE": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "profile:connect:note"
-          }
-        },
-        "PROFILE_RESOLVE_ID": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "profile:resolve:id"
-          }
-        },
-        "PROFILE_RESOLVE_USERNAME": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "profile:resolve:username"
-          }
-        }
-      },
-      "traits": {
-        "com.inboxapp.codegen#open": true
-      }
-    },
-    "com.inboxapp.api#PlatformRateLimited": {
-      "type": "structure",
-      "members": {
-        "code": {
-          "target": "com.inboxapp.api#PlatformRateLimitedCode",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "message": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "details": {
-          "target": "com.inboxapp.api#PlatformRateLimitedDetails",
-          "traits": {
-            "smithy.api#required": {},
-            "smithy.api#documentation": "`window`, `limit` and `resetAt` are present when Inboxapp's own limit on calls to the platform as this account link was reached, rather than the platform's."
-          }
-        },
-        "requestId": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        }
-      },
-      "traits": {
-        "com.inboxapp.codegen#errorMatchers": [
-          {
-            "code": "platformRateLimited"
-          }
-        ],
-        "smithy.api#error": "client",
-        "smithy.api#httpError": 429,
-        "smithy.api#retryable": {
-          "throttling": true
-        }
-      }
-    },
-    "com.inboxapp.api#PlatformRateLimitedCode": {
-      "type": "enum",
-      "members": {
-        "PLATFORM_RATE_LIMITED": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "platformRateLimited"
-          }
-        }
-      }
-    },
-    "com.inboxapp.api#PlatformRateLimitedDetails": {
-      "type": "structure",
-      "members": {
-        "retryAfterSeconds": {
-          "target": "smithy.api#Integer",
-          "traits": {
-            "smithy.api#required": {},
-            "com.inboxapp.codegen#nullable": {}
-          }
-        },
-        "window": {
-          "target": "com.inboxapp.api#PlatformRateLimitedDetailsWindow"
-        },
-        "limit": {
-          "target": "smithy.api#Integer"
-        },
-        "resetAt": {
-          "target": "smithy.api#String"
-        }
-      },
-      "traits": {
-        "smithy.api#documentation": "`window`, `limit` and `resetAt` are present when Inboxapp's own limit on calls to the platform as this account link was reached, rather than the platform's."
-      }
-    },
-    "com.inboxapp.api#PlatformRateLimitedDetailsWindow": {
-      "type": "enum",
-      "members": {
-        "MINUTE": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "minute"
-          }
-        },
-        "HOUR": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "hour"
-          }
-        },
-        "DAY": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "day"
-          }
-        }
-      },
-      "traits": {
-        "com.inboxapp.codegen#open": true
-      }
-    },
-    "com.inboxapp.api#PlatformError": {
-      "type": "structure",
-      "members": {
-        "code": {
-          "target": "com.inboxapp.api#PlatformErrorCode",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "message": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "details": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "requestId": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        }
-      },
-      "traits": {
-        "com.inboxapp.codegen#errorMatchers": [
-          {
-            "code": "platformError"
-          }
-        ],
-        "smithy.api#error": "server",
-        "smithy.api#httpError": 502,
-        "smithy.api#retryable": {}
-      }
-    },
-    "com.inboxapp.api#PlatformErrorCode": {
-      "type": "enum",
-      "members": {
-        "PLATFORM_ERROR": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "platformError"
-          }
-        }
-      }
-    },
-    "com.inboxapp.api#PlatformUnavailable": {
-      "type": "structure",
-      "members": {
-        "code": {
-          "target": "com.inboxapp.api#PlatformUnavailableCode",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "message": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "details": {
-          "target": "com.inboxapp.api#PlatformUnavailableDetails",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "requestId": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        }
-      },
-      "traits": {
-        "com.inboxapp.codegen#errorMatchers": [
-          {
-            "code": "platformUnavailable"
-          }
-        ],
-        "smithy.api#error": "server",
-        "smithy.api#httpError": 503,
-        "smithy.api#retryable": {}
-      }
-    },
-    "com.inboxapp.api#PlatformUnavailableCode": {
-      "type": "enum",
-      "members": {
-        "PLATFORM_UNAVAILABLE": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "platformUnavailable"
-          }
-        }
-      }
-    },
-    "com.inboxapp.api#PlatformUnavailableDetails": {
-      "type": "structure",
-      "members": {
-        "retryAfterSeconds": {
-          "target": "smithy.api#Integer",
-          "traits": {
-            "smithy.api#required": {},
-            "com.inboxapp.codegen#nullable": {}
-          }
-        }
       }
     },
     "com.inboxapp.api#PeopleSearch": {
@@ -6582,56 +8547,6 @@
         }
       }
     },
-    "com.inboxapp.api#SearchUnavailable": {
-      "type": "structure",
-      "members": {
-        "code": {
-          "target": "com.inboxapp.api#SearchUnavailableCode",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "message": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "details": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "requestId": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        }
-      },
-      "traits": {
-        "com.inboxapp.codegen#errorMatchers": [
-          {
-            "code": "searchUnavailable"
-          }
-        ],
-        "smithy.api#error": "server",
-        "smithy.api#httpError": 503,
-        "smithy.api#retryable": {}
-      }
-    },
-    "com.inboxapp.api#SearchUnavailableCode": {
-      "type": "enum",
-      "members": {
-        "SEARCH_UNAVAILABLE": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "searchUnavailable"
-          }
-        }
-      }
-    },
     "com.inboxapp.api#ThreadsList": {
       "type": "operation",
       "input": {
@@ -7435,9 +9350,6 @@
           "target": "com.inboxapp.api#PlatformNotAvailable"
         },
         {
-          "target": "com.inboxapp.api#WorkspaceLocked"
-        },
-        {
           "target": "com.inboxapp.api#ThreadNotFound"
         }
       ],
@@ -7508,9 +9420,6 @@
       "errors": [
         {
           "target": "com.inboxapp.api#PlatformNotAvailable"
-        },
-        {
-          "target": "com.inboxapp.api#WorkspaceLocked"
         },
         {
           "target": "com.inboxapp.api#ThreadNotFound"
@@ -7627,9 +9536,6 @@
       "errors": [
         {
           "target": "com.inboxapp.api#PlatformNotAvailable"
-        },
-        {
-          "target": "com.inboxapp.api#WorkspaceLocked"
         },
         {
           "target": "com.inboxapp.api#ThreadNotFound"
@@ -10966,9 +12872,6 @@
           "target": "com.inboxapp.api#PlatformNotAvailable"
         },
         {
-          "target": "com.inboxapp.api#WorkspaceLocked"
-        },
-        {
           "target": "com.inboxapp.api#MessageNotFound"
         },
         {
@@ -11109,9 +13012,6 @@
       "errors": [
         {
           "target": "com.inboxapp.api#PlatformNotAvailable"
-        },
-        {
-          "target": "com.inboxapp.api#WorkspaceLocked"
         },
         {
           "target": "com.inboxapp.api#MessageNotFound"
@@ -11668,6 +13568,30 @@
           "traits": {
             "smithy.api#enumValue": "salesNavigator"
           }
+        },
+        "PROMOTIONS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "promotions"
+          }
+        },
+        "SOCIAL": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "social"
+          }
+        },
+        "UPDATES": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "updates"
+          }
+        },
+        "FORUMS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "forums"
+          }
         }
       },
       "traits": {
@@ -11776,55 +13700,6 @@
           "target": "smithy.api#String",
           "traits": {
             "smithy.api#required": {}
-          }
-        }
-      }
-    },
-    "com.inboxapp.api#IdempotencyKeyReused": {
-      "type": "structure",
-      "members": {
-        "code": {
-          "target": "com.inboxapp.api#IdempotencyKeyReusedCode",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "message": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "details": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        },
-        "requestId": {
-          "target": "smithy.api#String",
-          "traits": {
-            "smithy.api#required": {}
-          }
-        }
-      },
-      "traits": {
-        "com.inboxapp.codegen#errorMatchers": [
-          {
-            "code": "idempotencyKeyReused"
-          }
-        ],
-        "smithy.api#error": "client",
-        "smithy.api#httpError": 422
-      }
-    },
-    "com.inboxapp.api#IdempotencyKeyReusedCode": {
-      "type": "enum",
-      "members": {
-        "IDEMPOTENCY_KEY_REUSED": {
-          "target": "smithy.api#Unit",
-          "traits": {
-            "smithy.api#enumValue": "idempotencyKeyReused"
           }
         }
       }
@@ -12101,9 +13976,6 @@
         },
         {
           "target": "com.inboxapp.api#PlanRequired"
-        },
-        {
-          "target": "com.inboxapp.api#WorkspaceLocked"
         },
         {
           "target": "com.inboxapp.api#ThreadNotFound"
@@ -12446,9 +14318,6 @@
           "target": "com.inboxapp.api#PlatformNotAvailable"
         },
         {
-          "target": "com.inboxapp.api#WorkspaceLocked"
-        },
-        {
           "target": "com.inboxapp.api#MessageNotFound"
         },
         {
@@ -12524,9 +14393,6 @@
       "errors": [
         {
           "target": "com.inboxapp.api#PlatformNotAvailable"
-        },
-        {
-          "target": "com.inboxapp.api#WorkspaceLocked"
         },
         {
           "target": "com.inboxapp.api#MessageNotFound"
@@ -12963,9 +14829,6 @@
           "target": "com.inboxapp.api#PlanRequired"
         },
         {
-          "target": "com.inboxapp.api#WorkspaceLocked"
-        },
-        {
           "target": "com.inboxapp.api#ThreadNotFound"
         },
         {
@@ -13214,9 +15077,6 @@
       },
       "errors": [
         {
-          "target": "com.inboxapp.api#WorkspaceLocked"
-        },
-        {
           "target": "com.inboxapp.api#NameTaken"
         },
         {
@@ -13303,9 +15163,6 @@
       },
       "errors": [
         {
-          "target": "com.inboxapp.api#WorkspaceLocked"
-        },
-        {
           "target": "com.inboxapp.api#TagNotFound"
         },
         {
@@ -13345,9 +15202,6 @@
         "target": "smithy.api#Unit"
       },
       "errors": [
-        {
-          "target": "com.inboxapp.api#WorkspaceLocked"
-        },
         {
           "target": "com.inboxapp.api#TagNotFound"
         }
@@ -13441,9 +15295,6 @@
         "target": "com.inboxapp.api#Status"
       },
       "errors": [
-        {
-          "target": "com.inboxapp.api#WorkspaceLocked"
-        },
         {
           "target": "com.inboxapp.api#NameTaken"
         }
@@ -13578,9 +15429,6 @@
       },
       "errors": [
         {
-          "target": "com.inboxapp.api#WorkspaceLocked"
-        },
-        {
           "target": "com.inboxapp.api#StatusNotFound"
         },
         {
@@ -13620,9 +15468,6 @@
         "target": "smithy.api#Unit"
       },
       "errors": [
-        {
-          "target": "com.inboxapp.api#WorkspaceLocked"
-        },
         {
           "target": "com.inboxapp.api#StatusNotFound"
         }
@@ -13912,6 +15757,72 @@
           "traits": {
             "smithy.api#enumValue": "follower.created"
           }
+        },
+        "CONTACT_CREATED": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.created"
+          }
+        },
+        "CONTACT_DELETED": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.deleted"
+          }
+        },
+        "CONTACT_UPDATED": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.updated"
+          }
+        },
+        "CONTACT_UPDATED_STATUS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.updated.status"
+          }
+        },
+        "CONTACT_UPDATED_TAGS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.updated.tags"
+          }
+        },
+        "CONTACT_UPDATED_PHONE_NUMBERS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.updated.phoneNumbers"
+          }
+        },
+        "CONTACT_UPDATED_PROFILES": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.updated.profiles"
+          }
+        },
+        "CONTACT_UPDATED_ASSIGNEE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.updated.assignee"
+          }
+        },
+        "CONTACT_UPDATED_VALUATION": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.updated.valuation"
+          }
+        },
+        "CONTACT_UPDATED_NOTES": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.updated.notes"
+          }
+        },
+        "CONTACT_UPDATED_SUGGESTIONS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.updated.suggestions"
+          }
         }
       }
     },
@@ -14085,6 +15996,39 @@
         },
         "followerCreatedEvent": {
           "target": "com.inboxapp.api#FollowerCreatedEvent"
+        },
+        "contactCreatedEvent": {
+          "target": "com.inboxapp.api#ContactCreatedEvent"
+        },
+        "contactDeletedEvent": {
+          "target": "com.inboxapp.api#ContactDeletedEvent"
+        },
+        "contactUpdatedEvent": {
+          "target": "com.inboxapp.api#ContactUpdatedEvent"
+        },
+        "contactUpdatedStatusEvent": {
+          "target": "com.inboxapp.api#ContactUpdatedStatusEvent"
+        },
+        "contactUpdatedTagsEvent": {
+          "target": "com.inboxapp.api#ContactUpdatedTagsEvent"
+        },
+        "contactUpdatedPhoneNumbersEvent": {
+          "target": "com.inboxapp.api#ContactUpdatedPhoneNumbersEvent"
+        },
+        "contactUpdatedProfilesEvent": {
+          "target": "com.inboxapp.api#ContactUpdatedProfilesEvent"
+        },
+        "contactUpdatedAssigneeEvent": {
+          "target": "com.inboxapp.api#ContactUpdatedAssigneeEvent"
+        },
+        "contactUpdatedValuationEvent": {
+          "target": "com.inboxapp.api#ContactUpdatedValuationEvent"
+        },
+        "contactUpdatedNotesEvent": {
+          "target": "com.inboxapp.api#ContactUpdatedNotesEvent"
+        },
+        "contactUpdatedSuggestionsEvent": {
+          "target": "com.inboxapp.api#ContactUpdatedSuggestionsEvent"
         }
       },
       "traits": {
@@ -18606,6 +20550,1308 @@
         }
       }
     },
+    "com.inboxapp.api#ContactCreatedEvent": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "seq": {
+          "target": "smithy.api#Double",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "com.inboxapp.api#ContactCreatedEventType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "apiVersion": {
+          "target": "com.inboxapp.api#ContactCreatedEventApiVersion",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "createdAt": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "object": {
+          "target": "com.inboxapp.api#ContactCreatedEventObject",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "data": {
+          "target": "smithy.api#Document",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#webhookEvent": "contact.created"
+      }
+    },
+    "com.inboxapp.api#ContactCreatedEventType": {
+      "type": "enum",
+      "members": {
+        "CONTACT_CREATED": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.created"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactCreatedEventApiVersion": {
+      "type": "enum",
+      "members": {
+        "VALUE_2": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "2"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactCreatedEventObject": {
+      "type": "structure",
+      "members": {
+        "type": {
+          "target": "com.inboxapp.api#ContactCreatedEventObjectType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "url": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The object's path under the API; 404 once it's deleted."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactCreatedEventObjectType": {
+      "type": "enum",
+      "members": {
+        "CONTACT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactDeletedEvent": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "seq": {
+          "target": "smithy.api#Double",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "com.inboxapp.api#ContactDeletedEventType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "apiVersion": {
+          "target": "com.inboxapp.api#ContactDeletedEventApiVersion",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "createdAt": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "object": {
+          "target": "com.inboxapp.api#ContactDeletedEventObject",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "data": {
+          "target": "com.inboxapp.api#ContactDeletedEventData",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#webhookEvent": "contact.deleted"
+      }
+    },
+    "com.inboxapp.api#ContactDeletedEventType": {
+      "type": "enum",
+      "members": {
+        "CONTACT_DELETED": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.deleted"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactDeletedEventApiVersion": {
+      "type": "enum",
+      "members": {
+        "VALUE_2": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "2"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactDeletedEventObject": {
+      "type": "structure",
+      "members": {
+        "type": {
+          "target": "com.inboxapp.api#ContactDeletedEventObjectType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "url": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The object's path under the API; 404 once it's deleted."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactDeletedEventObjectType": {
+      "type": "enum",
+      "members": {
+        "CONTACT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactDeletedEventData": {
+      "type": "structure",
+      "members": {
+        "mergedInto": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "com.inboxapp.codegen#nullable": {}
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedEvent": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "seq": {
+          "target": "smithy.api#Double",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "com.inboxapp.api#ContactUpdatedEventType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "apiVersion": {
+          "target": "com.inboxapp.api#ContactUpdatedEventApiVersion",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "createdAt": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "object": {
+          "target": "com.inboxapp.api#ContactUpdatedEventObject",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "data": {
+          "target": "smithy.api#Document",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#webhookEvent": "contact.updated"
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedEventType": {
+      "type": "enum",
+      "members": {
+        "CONTACT_UPDATED": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.updated"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedEventApiVersion": {
+      "type": "enum",
+      "members": {
+        "VALUE_2": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "2"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedEventObject": {
+      "type": "structure",
+      "members": {
+        "type": {
+          "target": "com.inboxapp.api#ContactUpdatedEventObjectType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "url": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The object's path under the API; 404 once it's deleted."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedEventObjectType": {
+      "type": "enum",
+      "members": {
+        "CONTACT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedStatusEvent": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "seq": {
+          "target": "smithy.api#Double",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "com.inboxapp.api#ContactUpdatedStatusEventType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "apiVersion": {
+          "target": "com.inboxapp.api#ContactUpdatedStatusEventApiVersion",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "createdAt": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "object": {
+          "target": "com.inboxapp.api#ContactUpdatedStatusEventObject",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "data": {
+          "target": "com.inboxapp.api#ContactUpdatedStatusEventData",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#webhookEvent": "contact.updated.status"
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedStatusEventType": {
+      "type": "enum",
+      "members": {
+        "CONTACT_UPDATED_STATUS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.updated.status"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedStatusEventApiVersion": {
+      "type": "enum",
+      "members": {
+        "VALUE_2": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "2"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedStatusEventObject": {
+      "type": "structure",
+      "members": {
+        "type": {
+          "target": "com.inboxapp.api#ContactUpdatedStatusEventObjectType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "url": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The object's path under the API; 404 once it's deleted."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedStatusEventObjectType": {
+      "type": "enum",
+      "members": {
+        "CONTACT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedStatusEventData": {
+      "type": "structure",
+      "members": {
+        "statusId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "com.inboxapp.codegen#nullable": {}
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedTagsEvent": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "seq": {
+          "target": "smithy.api#Double",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "com.inboxapp.api#ContactUpdatedTagsEventType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "apiVersion": {
+          "target": "com.inboxapp.api#ContactUpdatedTagsEventApiVersion",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "createdAt": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "object": {
+          "target": "com.inboxapp.api#ContactUpdatedTagsEventObject",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "data": {
+          "target": "com.inboxapp.api#ContactUpdatedTagsEventData",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#webhookEvent": "contact.updated.tags"
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedTagsEventType": {
+      "type": "enum",
+      "members": {
+        "CONTACT_UPDATED_TAGS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.updated.tags"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedTagsEventApiVersion": {
+      "type": "enum",
+      "members": {
+        "VALUE_2": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "2"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedTagsEventObject": {
+      "type": "structure",
+      "members": {
+        "type": {
+          "target": "com.inboxapp.api#ContactUpdatedTagsEventObjectType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "url": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The object's path under the API; 404 once it's deleted."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedTagsEventObjectType": {
+      "type": "enum",
+      "members": {
+        "CONTACT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedTagsEventData": {
+      "type": "structure",
+      "members": {
+        "tagIds": {
+          "target": "com.inboxapp.api#ContactUpdatedTagsEventDataTagIds",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedTagsEventDataTagIds": {
+      "type": "list",
+      "member": {
+        "target": "smithy.api#String"
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedPhoneNumbersEvent": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "seq": {
+          "target": "smithy.api#Double",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "com.inboxapp.api#ContactUpdatedPhoneNumbersEventType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "apiVersion": {
+          "target": "com.inboxapp.api#ContactUpdatedPhoneNumbersEventApiVersion",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "createdAt": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "object": {
+          "target": "com.inboxapp.api#ContactUpdatedPhoneNumbersEventObject",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "data": {
+          "target": "smithy.api#Document",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#webhookEvent": "contact.updated.phoneNumbers"
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedPhoneNumbersEventType": {
+      "type": "enum",
+      "members": {
+        "CONTACT_UPDATED_PHONE_NUMBERS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.updated.phoneNumbers"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedPhoneNumbersEventApiVersion": {
+      "type": "enum",
+      "members": {
+        "VALUE_2": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "2"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedPhoneNumbersEventObject": {
+      "type": "structure",
+      "members": {
+        "type": {
+          "target": "com.inboxapp.api#ContactUpdatedPhoneNumbersEventObjectType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "url": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The object's path under the API; 404 once it's deleted."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedPhoneNumbersEventObjectType": {
+      "type": "enum",
+      "members": {
+        "CONTACT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedProfilesEvent": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "seq": {
+          "target": "smithy.api#Double",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "com.inboxapp.api#ContactUpdatedProfilesEventType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "apiVersion": {
+          "target": "com.inboxapp.api#ContactUpdatedProfilesEventApiVersion",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "createdAt": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "object": {
+          "target": "com.inboxapp.api#ContactUpdatedProfilesEventObject",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "data": {
+          "target": "smithy.api#Document",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#webhookEvent": "contact.updated.profiles"
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedProfilesEventType": {
+      "type": "enum",
+      "members": {
+        "CONTACT_UPDATED_PROFILES": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.updated.profiles"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedProfilesEventApiVersion": {
+      "type": "enum",
+      "members": {
+        "VALUE_2": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "2"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedProfilesEventObject": {
+      "type": "structure",
+      "members": {
+        "type": {
+          "target": "com.inboxapp.api#ContactUpdatedProfilesEventObjectType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "url": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The object's path under the API; 404 once it's deleted."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedProfilesEventObjectType": {
+      "type": "enum",
+      "members": {
+        "CONTACT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedAssigneeEvent": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "seq": {
+          "target": "smithy.api#Double",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "com.inboxapp.api#ContactUpdatedAssigneeEventType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "apiVersion": {
+          "target": "com.inboxapp.api#ContactUpdatedAssigneeEventApiVersion",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "createdAt": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "object": {
+          "target": "com.inboxapp.api#ContactUpdatedAssigneeEventObject",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "data": {
+          "target": "com.inboxapp.api#ContactUpdatedAssigneeEventData",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#webhookEvent": "contact.updated.assignee"
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedAssigneeEventType": {
+      "type": "enum",
+      "members": {
+        "CONTACT_UPDATED_ASSIGNEE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.updated.assignee"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedAssigneeEventApiVersion": {
+      "type": "enum",
+      "members": {
+        "VALUE_2": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "2"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedAssigneeEventObject": {
+      "type": "structure",
+      "members": {
+        "type": {
+          "target": "com.inboxapp.api#ContactUpdatedAssigneeEventObjectType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "url": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The object's path under the API; 404 once it's deleted."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedAssigneeEventObjectType": {
+      "type": "enum",
+      "members": {
+        "CONTACT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedAssigneeEventData": {
+      "type": "structure",
+      "members": {
+        "assigneeId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "com.inboxapp.codegen#nullable": {}
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedValuationEvent": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "seq": {
+          "target": "smithy.api#Double",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "com.inboxapp.api#ContactUpdatedValuationEventType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "apiVersion": {
+          "target": "com.inboxapp.api#ContactUpdatedValuationEventApiVersion",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "createdAt": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "object": {
+          "target": "com.inboxapp.api#ContactUpdatedValuationEventObject",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "data": {
+          "target": "com.inboxapp.api#ContactUpdatedValuationEventData",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#webhookEvent": "contact.updated.valuation"
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedValuationEventType": {
+      "type": "enum",
+      "members": {
+        "CONTACT_UPDATED_VALUATION": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.updated.valuation"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedValuationEventApiVersion": {
+      "type": "enum",
+      "members": {
+        "VALUE_2": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "2"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedValuationEventObject": {
+      "type": "structure",
+      "members": {
+        "type": {
+          "target": "com.inboxapp.api#ContactUpdatedValuationEventObjectType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "url": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The object's path under the API; 404 once it's deleted."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedValuationEventObjectType": {
+      "type": "enum",
+      "members": {
+        "CONTACT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedValuationEventData": {
+      "type": "structure",
+      "members": {
+        "valuation": {
+          "target": "com.inboxapp.api#ContactUpdatedValuationEventDataValuation",
+          "traits": {
+            "smithy.api#required": {},
+            "com.inboxapp.codegen#nullable": {}
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedValuationEventDataValuation": {
+      "type": "union",
+      "members": {
+        "number": {
+          "target": "smithy.api#Double"
+        },
+        "string": {
+          "target": "com.inboxapp.api#ContactUpdatedValuationEventDataValuationString"
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedValuationEventDataValuationString": {
+      "type": "enum",
+      "members": {
+        "INFINITY": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "Infinity"
+          }
+        },
+        "INFINITY_1": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "-Infinity"
+          }
+        },
+        "NA_N": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "NaN"
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#open": true
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedNotesEvent": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "seq": {
+          "target": "smithy.api#Double",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "com.inboxapp.api#ContactUpdatedNotesEventType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "apiVersion": {
+          "target": "com.inboxapp.api#ContactUpdatedNotesEventApiVersion",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "createdAt": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "object": {
+          "target": "com.inboxapp.api#ContactUpdatedNotesEventObject",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "data": {
+          "target": "com.inboxapp.api#ContactUpdatedNotesEventData",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#webhookEvent": "contact.updated.notes"
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedNotesEventType": {
+      "type": "enum",
+      "members": {
+        "CONTACT_UPDATED_NOTES": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.updated.notes"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedNotesEventApiVersion": {
+      "type": "enum",
+      "members": {
+        "VALUE_2": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "2"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedNotesEventObject": {
+      "type": "structure",
+      "members": {
+        "type": {
+          "target": "com.inboxapp.api#ContactUpdatedNotesEventObjectType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "url": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The object's path under the API; 404 once it's deleted."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedNotesEventObjectType": {
+      "type": "enum",
+      "members": {
+        "CONTACT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedNotesEventData": {
+      "type": "structure",
+      "members": {
+        "notes": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "com.inboxapp.codegen#nullable": {}
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedSuggestionsEvent": {
+      "type": "structure",
+      "members": {
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "seq": {
+          "target": "smithy.api#Double",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "com.inboxapp.api#ContactUpdatedSuggestionsEventType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "apiVersion": {
+          "target": "com.inboxapp.api#ContactUpdatedSuggestionsEventApiVersion",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "createdAt": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "object": {
+          "target": "com.inboxapp.api#ContactUpdatedSuggestionsEventObject",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "data": {
+          "target": "com.inboxapp.api#ContactUpdatedSuggestionsEventData",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "com.inboxapp.codegen#webhookEvent": "contact.updated.suggestions"
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedSuggestionsEventType": {
+      "type": "enum",
+      "members": {
+        "CONTACT_UPDATED_SUGGESTIONS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact.updated.suggestions"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedSuggestionsEventApiVersion": {
+      "type": "enum",
+      "members": {
+        "VALUE_2": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "2"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedSuggestionsEventObject": {
+      "type": "structure",
+      "members": {
+        "type": {
+          "target": "com.inboxapp.api#ContactUpdatedSuggestionsEventObjectType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "url": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {},
+            "smithy.api#documentation": "The object's path under the API; 404 once it's deleted."
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedSuggestionsEventObjectType": {
+      "type": "enum",
+      "members": {
+        "CONTACT": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "contact"
+          }
+        }
+      }
+    },
+    "com.inboxapp.api#ContactUpdatedSuggestionsEventData": {
+      "type": "structure",
+      "members": {
+        "suggestionId": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      }
+    },
     "com.inboxapp.api#EventPageData": {
       "type": "list",
       "member": {
@@ -18703,6 +21949,88 @@
             "smithy.api#documentation": "`201` for a new send, `200` for a replay of an `Idempotency-Key`."
           }
         }
+      }
+    },
+    "com.inboxapp.api#SuggestionKindInput": {
+      "type": "enum",
+      "members": {
+        "EMAIL": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "email"
+          }
+        },
+        "USERNAME": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "username"
+          }
+        },
+        "MENTION": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "mention"
+          }
+        },
+        "NAME_AND_PICTURE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "nameAndPicture"
+          }
+        },
+        "PICTURE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "picture"
+          }
+        },
+        "NAME": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "name"
+          }
+        },
+        "DOMAIN": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "domain"
+          }
+        },
+        "COMPANY": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "company"
+          }
+        },
+        "HANDLE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "handle"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "The weakest evidence every member's place in the suggestion depends on, strongest first: `email`, the same email address; `username`, the same username; `mention`, a bio mentions the other's username; `nameAndPicture`, the same name and photo; `picture`, the same photo; `name`, the same name; `domain`, the same website in their bios; `company`, the same company; `handle`, a similar name or username. Ignore kinds you don't know."
+      }
+    },
+    "com.inboxapp.api#SuggestionDecisionKindInput": {
+      "type": "enum",
+      "members": {
+        "MERGE": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "merge"
+          }
+        },
+        "DISMISS": {
+          "target": "smithy.api#Unit",
+          "traits": {
+            "smithy.api#enumValue": "dismiss"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#documentation": "`merge`: merge the contacts into one, with the choices below. `dismiss`: they're not the same person; every match among them is dismissed and not suggested again."
       }
     }
   }

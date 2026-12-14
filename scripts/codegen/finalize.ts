@@ -1,4 +1,5 @@
 import {
+  memberTargets,
   reachable,
   Trait,
   type Model,
@@ -34,17 +35,33 @@ export function finalize(model: Model): Model {
     ...errors,
     ...events,
   ]);
-  for (const id of outputs) {
-    const shape = model.shapes[id]!;
-    if (shape.type !== "enum" || Object.keys(shape.members).length < 2) continue;
-    const traits = (shape.traits ??= {});
-    if (!(Trait.open in traits)) traits[Trait.open] = true;
-  }
-
   const inputs = reachable(
     model,
     operations.map((operation) => operation.input.target),
   );
+  // A component used in both directions needs a closed input enum before
+  // opening the response enum to values added in future API versions.
+  const inputEnums = new Map<string, string>();
+  for (const id of outputs) {
+    const shape = model.shapes[id]!;
+    if (shape.type !== "enum" || Object.keys(shape.members).length < 2) continue;
+    if (inputs.has(id) && shape.traits?.[Trait.open] === undefined) {
+      const inputId = `${id}Input`;
+      if (model.shapes[inputId]) throw new Error(`Shape name is taken: ${inputId}`);
+      model.shapes[inputId] = structuredClone(shape);
+      inputEnums.set(id, inputId);
+      inputs.add(inputId);
+    }
+    const traits = (shape.traits ??= {});
+    if (!(Trait.open in traits)) traits[Trait.open] = true;
+  }
+
+  for (const id of inputs) {
+    if (outputs.has(id)) continue;
+    for (const member of memberTargets(model.shapes[id]!)) {
+      member.target = inputEnums.get(member.target) ?? member.target;
+    }
+  }
   const kept = new Set([...outputs, ...inputs]);
   const shapes: Record<string, Shape> = {};
   for (const [id, shape] of Object.entries(model.shapes)) {

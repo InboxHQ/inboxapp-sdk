@@ -22,7 +22,7 @@ export class Services {
   readonly team: Team;
   /** Platform accounts the team connected to Inboxapp. Every thread belongs to one, and messages are sent from one. */
   readonly accountLinks: AccountLinks;
-  /** The team's record of a person, holding its CRM state: status, tags, notes, valuation and default assignee. A contact groups one or more profiles, a person's accounts on the platforms. */
+  /** The team's record of a person, holding its CRM state: status, tags, notes, valuation, default assignee, and the phone numbers and socials team members added. A contact groups one or more profiles, a person's accounts on the platforms. */
   readonly contacts: Contacts;
   /** People on the platforms, found through the team's account links whether or not Inboxapp knows them yet. */
   readonly people: People;

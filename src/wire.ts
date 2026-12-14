@@ -32,6 +32,7 @@ export interface OperationDescriptor {
 }
 
 export interface WireRequest {
+  readonly requiresKeyForRetry?: boolean;
   readonly method: HttpMethod;
   readonly url: string;
   readonly headers: Record<string, string>;
@@ -89,7 +90,13 @@ export function buildRequest(
   const query = pairs.map(([key, value]) => `${encodeKey(key)}=${encodeURIComponent(value)}`);
   const url =
     options.baseUrl.replace(/\/+$/, "") + path + (query.length > 0 ? `?${query.join("&")}` : "");
-  return { method: operation.method, url, headers, ...(body === undefined ? {} : { body }) };
+  return {
+    method: operation.method,
+    url,
+    headers,
+    requiresKeyForRetry: operation.headers?.idempotencyKey === "Idempotency-Key",
+    ...(body === undefined ? {} : { body }),
+  };
 }
 
 /** Arrays repeat the key: `tag=a&tag=b`. */
@@ -148,12 +155,14 @@ export type Retryability = "transient" | "throttling";
  * A throttled call was never processed, so it is always safe.
  */
 export function canRetry(
-  request: Pick<WireRequest, "method" | "headers">,
+  request: Pick<WireRequest, "method" | "headers" | "requiresKeyForRetry">,
   failure: Retryability | undefined,
 ): boolean {
   if (failure === undefined) return false;
   if (failure === "throttling") return true;
-  return IDEMPOTENT_METHODS.has(request.method) || "idempotency-key" in request.headers;
+  // Unlinking a profile creates a contact even though the method is DELETE.
+  if (request.headers["idempotency-key"]) return true;
+  return !request.requiresKeyForRetry && IDEMPOTENT_METHODS.has(request.method);
 }
 
 const IDEMPOTENT_METHODS: ReadonlySet<string> = new Set(["GET", "PUT", "DELETE"]);

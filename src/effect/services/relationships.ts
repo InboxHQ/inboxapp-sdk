@@ -22,7 +22,6 @@ export const ConnectRequest = /*@__PURE__*/ S.suspend(() =>
 export type ConnectError =
   | E.PlatformNotAvailable
   | E.PlanRequired
-  | E.WorkspaceLocked
   | E.ThreadNotFound
   | E.ContactNotFound
   | E.AccountLinkNotFound
@@ -54,7 +53,6 @@ export const connect: API.OperationMethod<
   errors: [
     E.PlatformNotAvailable,
     E.PlanRequired,
-    E.WorkspaceLocked,
     E.ThreadNotFound,
     E.ContactNotFound,
     E.AccountLinkNotFound,

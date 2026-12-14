@@ -81,7 +81,11 @@ export const InboxappProtocol: Protocol = {
 
         const Known = envelope && classFor([...errors, ...COMMON_ERRORS], envelope.code);
         if (Known) {
-          const known = new Known({ ...envelope, requestId: requestId ?? "" });
+          const known = new Known({
+            ...envelope,
+            status: response.status,
+            requestId: requestId ?? "",
+          });
           return yield* Effect.fail(
             retryability(known) === undefined ? known : Object.assign(known, { retryAfter }),
           );

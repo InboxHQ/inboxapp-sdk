@@ -8,7 +8,7 @@ export interface Failure {
   readonly error: unknown;
   /** 0 for the first failure. */
   readonly attempt: number;
-  readonly request: Pick<WireRequest, "method" | "headers">;
+  readonly request: Pick<WireRequest, "method" | "headers" | "requiresKeyForRetry">;
 }
 
 /** Returns how long to wait before the next attempt, or `undefined` to fail with the error. */
@@ -19,8 +19,8 @@ export class Retry extends Context.Service<Retry, Policy>()("@inboxapp/sdk/Retry
 
 /**
  * Retries throttled calls, and transient failures of calls that are safe to repeat: idempotent
- * methods, and sends that carry an `Idempotency-Key`. Waits for the server's hint when it gives
- * one, and fails instead when the hint is longer than a minute.
+ * methods and keyed operations. Waits for the server's hint when it gives one, and fails
+ * instead when the hint is longer than a minute.
  */
 export const makeDefault =
   (options: { readonly maxRetries?: number } = {}): Policy =>

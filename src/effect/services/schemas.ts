@@ -256,6 +256,7 @@ export const ContactsListRequestExpandItem = /*@__PURE__*/ S.Literals([
   "status",
   "tags",
   "assignee",
+  "suggestions",
 ]) as any as S.Schema<M.ContactsListRequestExpandItem>;
 
 export type ContactPage = M.ContactPage;
@@ -274,6 +275,7 @@ export const Contact = /*@__PURE__*/ S.suspend(() =>
     statusId: S.NullOr(S.String),
     tagIds: S.Array(S.String),
     phones: S.Array(ContactPhone),
+    socials: S.Array(ContactSocial),
     notes: S.NullOr(S.String),
     valuation: S.NullOr(ContactValuation),
     assigneeId: S.NullOr(S.String),
@@ -282,6 +284,7 @@ export const Contact = /*@__PURE__*/ S.suspend(() =>
     status: S.optional(Status),
     tags: S.optional(S.Array(Tag)),
     assignee: S.optional(Member),
+    suggestions: S.optional(S.Array(Suggestion)),
   }),
 ).annotate({ identifier: "Contact" }) as any as S.Schema<M.Contact>;
 
@@ -549,6 +552,19 @@ export const ContactPhone = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({ identifier: "ContactPhone" }) as any as S.Schema<M.ContactPhone>;
 
+export type ContactSocial = M.ContactSocial;
+export const ContactSocial = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    kind: SocialKind,
+    handle: S.String,
+    url: S.NullOr(S.String),
+    profileIds: S.Array(S.String),
+  }),
+).annotate({ identifier: "ContactSocial" }) as any as S.Schema<M.ContactSocial>;
+
+export type SocialKind = M.SocialKind;
+export const SocialKind = /*@__PURE__*/ S.String as any as S.Schema<M.SocialKind>;
+
 export type ContactValuation = M.ContactValuation;
 export const ContactValuation = /*@__PURE__*/ S.suspend(() =>
   S.Union([S.Number, ContactValuationString]),
@@ -577,12 +593,243 @@ export const Tag = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({ identifier: "Tag" }) as any as S.Schema<M.Tag>;
 
+export type Suggestion = M.Suggestion;
+export const Suggestion = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    id: S.String,
+    type: S.Literal("merge"),
+    kind: SuggestionKind,
+    contactIds: S.Array(S.String),
+    createdAt: S.String,
+    contacts: S.optional(S.Array(Contact)),
+  }),
+).annotate({ identifier: "Suggestion" }) as any as S.Schema<M.Suggestion>;
+
+export type SuggestionKind = M.SuggestionKind;
+export const SuggestionKind = /*@__PURE__*/ S.String as any as S.Schema<M.SuggestionKind>;
+
+export type SuggestionPage = M.SuggestionPage;
+export const SuggestionPage = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    data: S.Array(Suggestion),
+    nextCursor: S.NullOr(S.String),
+  }),
+).annotate({ identifier: "SuggestionPage" }) as any as S.Schema<M.SuggestionPage>;
+
+export type SuggestionDecisionKind = M.SuggestionDecisionKind;
+export const SuggestionDecisionKind =
+  /*@__PURE__*/ S.String as any as S.Schema<M.SuggestionDecisionKind>;
+
+export type SuggestionDecisionReplaceItem = M.SuggestionDecisionReplaceItem;
+export const SuggestionDecisionReplaceItem = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    contactId: Cuid2,
+    with: Cuid2,
+  }),
+).annotate({
+  identifier: "SuggestionDecisionReplaceItem",
+}) as any as S.Schema<M.SuggestionDecisionReplaceItem>;
+
+export type SuggestionDecided = M.SuggestionDecided;
+export const SuggestionDecided = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    suggestionId: S.String,
+    decision: SuggestionDecisionKind,
+  }),
+).annotate({ identifier: "SuggestionDecided" }) as any as S.Schema<M.SuggestionDecided>;
+
+export type MergeRefusedDetails = M.MergeRefusedDetails;
+export const MergeRefusedDetails = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    reason: MergeRefusedDetailsReason,
+  }),
+).annotate({ identifier: "MergeRefusedDetails" }) as any as S.Schema<M.MergeRefusedDetails>;
+
+export type MergeRefusedDetailsReason = M.MergeRefusedDetailsReason;
+export const MergeRefusedDetailsReason =
+  /*@__PURE__*/ S.String as any as S.Schema<M.MergeRefusedDetailsReason>;
+
+export type InvalidChoiceDetails = M.InvalidChoiceDetails;
+export const InvalidChoiceDetails = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    field: InvalidChoiceDetailsField,
+    message: S.String,
+  }),
+).annotate({ identifier: "InvalidChoiceDetails" }) as any as S.Schema<M.InvalidChoiceDetails>;
+
+export type InvalidChoiceDetailsField = M.InvalidChoiceDetailsField;
+export const InvalidChoiceDetailsField =
+  /*@__PURE__*/ S.String as any as S.Schema<M.InvalidChoiceDetailsField>;
+
+export type CannotMergeDetails = M.CannotMergeDetails;
+export const CannotMergeDetails = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    reason: CannotMergeDetailsReason,
+  }),
+).annotate({ identifier: "CannotMergeDetails" }) as any as S.Schema<M.CannotMergeDetails>;
+
+export type CannotMergeDetailsReason = M.CannotMergeDetailsReason;
+export const CannotMergeDetailsReason =
+  /*@__PURE__*/ S.String as any as S.Schema<M.CannotMergeDetailsReason>;
+
 export type ContactsGetRequestExpandItem = M.ContactsGetRequestExpandItem;
 export const ContactsGetRequestExpandItem = /*@__PURE__*/ S.Literals([
   "status",
   "tags",
   "assignee",
+  "suggestions",
 ]) as any as S.Schema<M.ContactsGetRequestExpandItem>;
+
+export type ContactUpdatePhones = M.ContactUpdatePhones;
+export const ContactUpdatePhones = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    add: S.optional(S.Array(S.String)),
+    remove: S.optional(S.Array(S.String)),
+  }),
+).annotate({ identifier: "ContactUpdatePhones" }) as any as S.Schema<M.ContactUpdatePhones>;
+
+export type ContactUpdateSocials = M.ContactUpdateSocials;
+export const ContactUpdateSocials = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    add: S.optional(S.Array(ContactUpdateSocialsAddItem)),
+    remove: S.optional(S.Array(ContactUpdateSocialsRemoveItem)),
+  }),
+).annotate({ identifier: "ContactUpdateSocials" }) as any as S.Schema<M.ContactUpdateSocials>;
+
+export type ContactUpdateSocialsAddItem = M.ContactUpdateSocialsAddItem;
+export const ContactUpdateSocialsAddItem = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    kind: SocialKind,
+    handle: S.String,
+  }),
+).annotate({
+  identifier: "ContactUpdateSocialsAddItem",
+}) as any as S.Schema<M.ContactUpdateSocialsAddItem>;
+
+export type ContactUpdateSocialsRemoveItem = M.ContactUpdateSocialsRemoveItem;
+export const ContactUpdateSocialsRemoveItem = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    kind: SocialKind,
+    handle: S.String,
+  }),
+).annotate({
+  identifier: "ContactUpdateSocialsRemoveItem",
+}) as any as S.Schema<M.ContactUpdateSocialsRemoveItem>;
+
+export type MergeAccepted = M.MergeAccepted;
+export const MergeAccepted = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    contactId: S.String,
+    contactIds: S.Array(S.String),
+  }),
+).annotate({ identifier: "MergeAccepted" }) as any as S.Schema<M.MergeAccepted>;
+
+export type PlanRequiredDetails = M.PlanRequiredDetails;
+export const PlanRequiredDetails = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    feature: S.String,
+  }),
+).annotate({ identifier: "PlanRequiredDetails" }) as any as S.Schema<M.PlanRequiredDetails>;
+
+export type ProfileOnAnotherContactDetails = M.ProfileOnAnotherContactDetails;
+export const ProfileOnAnotherContactDetails = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    contactId: S.NullOr(S.String),
+  }),
+).annotate({
+  identifier: "ProfileOnAnotherContactDetails",
+}) as any as S.Schema<M.ProfileOnAnotherContactDetails>;
+
+export type AccountLinkDisconnectedDetails = M.AccountLinkDisconnectedDetails;
+export const AccountLinkDisconnectedDetails = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    accountLinkId: S.String,
+    status: AccountLinkDisconnectedDetailsStatus,
+  }),
+).annotate({
+  identifier: "AccountLinkDisconnectedDetails",
+}) as any as S.Schema<M.AccountLinkDisconnectedDetails>;
+
+export type AccountLinkDisconnectedDetailsStatus = M.AccountLinkDisconnectedDetailsStatus;
+export const AccountLinkDisconnectedDetailsStatus =
+  /*@__PURE__*/ S.String as any as S.Schema<M.AccountLinkDisconnectedDetailsStatus>;
+
+export type IntegrationSetupRequiredDetails = M.IntegrationSetupRequiredDetails;
+export const IntegrationSetupRequiredDetails = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    accountLinkId: S.String,
+  }),
+).annotate({
+  identifier: "IntegrationSetupRequiredDetails",
+}) as any as S.Schema<M.IntegrationSetupRequiredDetails>;
+
+export type NoAccountLinkDetails = M.NoAccountLinkDetails;
+export const NoAccountLinkDetails = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    platform: Platform,
+  }),
+).annotate({ identifier: "NoAccountLinkDetails" }) as any as S.Schema<M.NoAccountLinkDetails>;
+
+export type CapabilityNotSupportedDetails = M.CapabilityNotSupportedDetails;
+export const CapabilityNotSupportedDetails = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    capability: CapabilityNotSupportedDetailsCapability,
+  }),
+).annotate({
+  identifier: "CapabilityNotSupportedDetails",
+}) as any as S.Schema<M.CapabilityNotSupportedDetails>;
+
+export type CapabilityNotSupportedDetailsCapability = M.CapabilityNotSupportedDetailsCapability;
+export const CapabilityNotSupportedDetailsCapability =
+  /*@__PURE__*/ S.String as any as S.Schema<M.CapabilityNotSupportedDetailsCapability>;
+
+export type ProfileLookupRateLimitedDetails = M.ProfileLookupRateLimitedDetails;
+export const ProfileLookupRateLimitedDetails = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    window: ProfileLookupRateLimitedDetailsWindow,
+    limit: S.Number,
+    resetAt: S.String,
+  }),
+).annotate({
+  identifier: "ProfileLookupRateLimitedDetails",
+}) as any as S.Schema<M.ProfileLookupRateLimitedDetails>;
+
+export type ProfileLookupRateLimitedDetailsWindow = M.ProfileLookupRateLimitedDetailsWindow;
+export const ProfileLookupRateLimitedDetailsWindow =
+  /*@__PURE__*/ S.String as any as S.Schema<M.ProfileLookupRateLimitedDetailsWindow>;
+
+export type PlatformRateLimitedDetails = M.PlatformRateLimitedDetails;
+export const PlatformRateLimitedDetails = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    retryAfterSeconds: S.NullOr(S.Number),
+    window: S.optional(PlatformRateLimitedDetailsWindow),
+    limit: S.optional(S.Number),
+    resetAt: S.optional(S.String),
+  }),
+).annotate({
+  identifier: "PlatformRateLimitedDetails",
+}) as any as S.Schema<M.PlatformRateLimitedDetails>;
+
+export type PlatformRateLimitedDetailsWindow = M.PlatformRateLimitedDetailsWindow;
+export const PlatformRateLimitedDetailsWindow =
+  /*@__PURE__*/ S.String as any as S.Schema<M.PlatformRateLimitedDetailsWindow>;
+
+export type PlatformUnavailableDetails = M.PlatformUnavailableDetails;
+export const PlatformUnavailableDetails = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    retryAfterSeconds: S.NullOr(S.Number),
+  }),
+).annotate({
+  identifier: "PlatformUnavailableDetails",
+}) as any as S.Schema<M.PlatformUnavailableDetails>;
+
+export type ProfileUnlinked = M.ProfileUnlinked;
+export const ProfileUnlinked = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    contact: Contact,
+    unlinked: Contact,
+  }),
+).annotate({ identifier: "ProfileUnlinked" }) as any as S.Schema<M.ProfileUnlinked>;
 
 export type PeopleSearchRequestReach = M.PeopleSearchRequestReach;
 export const PeopleSearchRequestReach = /*@__PURE__*/ S.Literals([
@@ -681,74 +928,6 @@ export const PeopleSearchFailure = /*@__PURE__*/ S.suspend(() =>
 export type PeopleSearchFailureCode = M.PeopleSearchFailureCode;
 export const PeopleSearchFailureCode =
   /*@__PURE__*/ S.String as any as S.Schema<M.PeopleSearchFailureCode>;
-
-export type PlanRequiredDetails = M.PlanRequiredDetails;
-export const PlanRequiredDetails = /*@__PURE__*/ S.suspend(() =>
-  S.Struct({
-    feature: S.String,
-  }),
-).annotate({ identifier: "PlanRequiredDetails" }) as any as S.Schema<M.PlanRequiredDetails>;
-
-export type AccountLinkDisconnectedDetails = M.AccountLinkDisconnectedDetails;
-export const AccountLinkDisconnectedDetails = /*@__PURE__*/ S.suspend(() =>
-  S.Struct({
-    accountLinkId: S.String,
-    status: AccountLinkDisconnectedDetailsStatus,
-  }),
-).annotate({
-  identifier: "AccountLinkDisconnectedDetails",
-}) as any as S.Schema<M.AccountLinkDisconnectedDetails>;
-
-export type AccountLinkDisconnectedDetailsStatus = M.AccountLinkDisconnectedDetailsStatus;
-export const AccountLinkDisconnectedDetailsStatus =
-  /*@__PURE__*/ S.String as any as S.Schema<M.AccountLinkDisconnectedDetailsStatus>;
-
-export type IntegrationSetupRequiredDetails = M.IntegrationSetupRequiredDetails;
-export const IntegrationSetupRequiredDetails = /*@__PURE__*/ S.suspend(() =>
-  S.Struct({
-    accountLinkId: S.String,
-  }),
-).annotate({
-  identifier: "IntegrationSetupRequiredDetails",
-}) as any as S.Schema<M.IntegrationSetupRequiredDetails>;
-
-export type CapabilityNotSupportedDetails = M.CapabilityNotSupportedDetails;
-export const CapabilityNotSupportedDetails = /*@__PURE__*/ S.suspend(() =>
-  S.Struct({
-    capability: CapabilityNotSupportedDetailsCapability,
-  }),
-).annotate({
-  identifier: "CapabilityNotSupportedDetails",
-}) as any as S.Schema<M.CapabilityNotSupportedDetails>;
-
-export type CapabilityNotSupportedDetailsCapability = M.CapabilityNotSupportedDetailsCapability;
-export const CapabilityNotSupportedDetailsCapability =
-  /*@__PURE__*/ S.String as any as S.Schema<M.CapabilityNotSupportedDetailsCapability>;
-
-export type PlatformRateLimitedDetails = M.PlatformRateLimitedDetails;
-export const PlatformRateLimitedDetails = /*@__PURE__*/ S.suspend(() =>
-  S.Struct({
-    retryAfterSeconds: S.NullOr(S.Number),
-    window: S.optional(PlatformRateLimitedDetailsWindow),
-    limit: S.optional(S.Number),
-    resetAt: S.optional(S.String),
-  }),
-).annotate({
-  identifier: "PlatformRateLimitedDetails",
-}) as any as S.Schema<M.PlatformRateLimitedDetails>;
-
-export type PlatformRateLimitedDetailsWindow = M.PlatformRateLimitedDetailsWindow;
-export const PlatformRateLimitedDetailsWindow =
-  /*@__PURE__*/ S.String as any as S.Schema<M.PlatformRateLimitedDetailsWindow>;
-
-export type PlatformUnavailableDetails = M.PlatformUnavailableDetails;
-export const PlatformUnavailableDetails = /*@__PURE__*/ S.suspend(() =>
-  S.Struct({
-    retryAfterSeconds: S.NullOr(S.Number),
-  }),
-).annotate({
-  identifier: "PlatformUnavailableDetails",
-}) as any as S.Schema<M.PlatformUnavailableDetails>;
 
 export type ThreadsListRequestFolder = M.ThreadsListRequestFolder;
 export const ThreadsListRequestFolder = /*@__PURE__*/ S.Literals([
@@ -1803,6 +1982,10 @@ export const SendRequestRoute = /*@__PURE__*/ S.Literals([
   "sms",
   "bot",
   "salesNavigator",
+  "promotions",
+  "social",
+  "updates",
+  "forums",
 ]) as any as S.Schema<M.SendRequestRoute>;
 
 export type SendInProgressDetails = M.SendInProgressDetails;
@@ -2056,6 +2239,17 @@ export const EventsListRequestTypeItem = /*@__PURE__*/ S.Literals([
   "connectionRequest.accepted",
   "connectionRequest.withdrawn",
   "follower.created",
+  "contact.created",
+  "contact.deleted",
+  "contact.updated",
+  "contact.updated.status",
+  "contact.updated.tags",
+  "contact.updated.phoneNumbers",
+  "contact.updated.profiles",
+  "contact.updated.assignee",
+  "contact.updated.valuation",
+  "contact.updated.notes",
+  "contact.updated.suggestions",
 ]) as any as S.Schema<M.EventsListRequestTypeItem>;
 
 export type EventPage = M.EventPage;
@@ -2107,6 +2301,17 @@ export const EventPageDataItem = /*@__PURE__*/ S.suspend(() =>
     ConnectionRequestAcceptedEvent,
     ConnectionRequestWithdrawnEvent,
     FollowerCreatedEvent,
+    ContactCreatedEvent,
+    ContactDeletedEvent,
+    ContactUpdatedEvent,
+    ContactUpdatedStatusEvent,
+    ContactUpdatedTagsEvent,
+    ContactUpdatedPhoneNumbersEvent,
+    ContactUpdatedProfilesEvent,
+    ContactUpdatedAssigneeEvent,
+    ContactUpdatedValuationEvent,
+    ContactUpdatedNotesEvent,
+    ContactUpdatedSuggestionsEvent,
   ]),
 ).annotate({ identifier: "EventPageDataItem" }) as any as S.Schema<M.EventPageDataItem>;
 
@@ -3246,6 +3451,357 @@ export const FollowerCreatedEventDataProfile = /*@__PURE__*/ S.suspend(() =>
   identifier: "FollowerCreatedEventDataProfile",
 }) as any as S.Schema<M.FollowerCreatedEventDataProfile>;
 
+export type ContactCreatedEvent = M.ContactCreatedEvent;
+export const ContactCreatedEvent = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    id: S.String,
+    seq: S.Number,
+    type: S.Literal("contact.created"),
+    apiVersion: S.Literal("2"),
+    createdAt: S.String,
+    object: ContactCreatedEventObject,
+    data: S.Unknown,
+  }),
+).annotate({ identifier: "ContactCreatedEvent" }) as any as S.Schema<M.ContactCreatedEvent>;
+
+export type ContactCreatedEventObject = M.ContactCreatedEventObject;
+export const ContactCreatedEventObject = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    type: S.Literal("contact"),
+    id: S.String,
+    url: S.String,
+  }),
+).annotate({
+  identifier: "ContactCreatedEventObject",
+}) as any as S.Schema<M.ContactCreatedEventObject>;
+
+export type ContactDeletedEvent = M.ContactDeletedEvent;
+export const ContactDeletedEvent = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    id: S.String,
+    seq: S.Number,
+    type: S.Literal("contact.deleted"),
+    apiVersion: S.Literal("2"),
+    createdAt: S.String,
+    object: ContactDeletedEventObject,
+    data: ContactDeletedEventData,
+  }),
+).annotate({ identifier: "ContactDeletedEvent" }) as any as S.Schema<M.ContactDeletedEvent>;
+
+export type ContactDeletedEventObject = M.ContactDeletedEventObject;
+export const ContactDeletedEventObject = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    type: S.Literal("contact"),
+    id: S.String,
+    url: S.String,
+  }),
+).annotate({
+  identifier: "ContactDeletedEventObject",
+}) as any as S.Schema<M.ContactDeletedEventObject>;
+
+export type ContactDeletedEventData = M.ContactDeletedEventData;
+export const ContactDeletedEventData = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    mergedInto: S.NullOr(S.String),
+  }),
+).annotate({ identifier: "ContactDeletedEventData" }) as any as S.Schema<M.ContactDeletedEventData>;
+
+export type ContactUpdatedEvent = M.ContactUpdatedEvent;
+export const ContactUpdatedEvent = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    id: S.String,
+    seq: S.Number,
+    type: S.Literal("contact.updated"),
+    apiVersion: S.Literal("2"),
+    createdAt: S.String,
+    object: ContactUpdatedEventObject,
+    data: S.Unknown,
+  }),
+).annotate({ identifier: "ContactUpdatedEvent" }) as any as S.Schema<M.ContactUpdatedEvent>;
+
+export type ContactUpdatedEventObject = M.ContactUpdatedEventObject;
+export const ContactUpdatedEventObject = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    type: S.Literal("contact"),
+    id: S.String,
+    url: S.String,
+  }),
+).annotate({
+  identifier: "ContactUpdatedEventObject",
+}) as any as S.Schema<M.ContactUpdatedEventObject>;
+
+export type ContactUpdatedStatusEvent = M.ContactUpdatedStatusEvent;
+export const ContactUpdatedStatusEvent = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    id: S.String,
+    seq: S.Number,
+    type: S.Literal("contact.updated.status"),
+    apiVersion: S.Literal("2"),
+    createdAt: S.String,
+    object: ContactUpdatedStatusEventObject,
+    data: ContactUpdatedStatusEventData,
+  }),
+).annotate({
+  identifier: "ContactUpdatedStatusEvent",
+}) as any as S.Schema<M.ContactUpdatedStatusEvent>;
+
+export type ContactUpdatedStatusEventObject = M.ContactUpdatedStatusEventObject;
+export const ContactUpdatedStatusEventObject = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    type: S.Literal("contact"),
+    id: S.String,
+    url: S.String,
+  }),
+).annotate({
+  identifier: "ContactUpdatedStatusEventObject",
+}) as any as S.Schema<M.ContactUpdatedStatusEventObject>;
+
+export type ContactUpdatedStatusEventData = M.ContactUpdatedStatusEventData;
+export const ContactUpdatedStatusEventData = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    statusId: S.NullOr(S.String),
+  }),
+).annotate({
+  identifier: "ContactUpdatedStatusEventData",
+}) as any as S.Schema<M.ContactUpdatedStatusEventData>;
+
+export type ContactUpdatedTagsEvent = M.ContactUpdatedTagsEvent;
+export const ContactUpdatedTagsEvent = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    id: S.String,
+    seq: S.Number,
+    type: S.Literal("contact.updated.tags"),
+    apiVersion: S.Literal("2"),
+    createdAt: S.String,
+    object: ContactUpdatedTagsEventObject,
+    data: ContactUpdatedTagsEventData,
+  }),
+).annotate({ identifier: "ContactUpdatedTagsEvent" }) as any as S.Schema<M.ContactUpdatedTagsEvent>;
+
+export type ContactUpdatedTagsEventObject = M.ContactUpdatedTagsEventObject;
+export const ContactUpdatedTagsEventObject = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    type: S.Literal("contact"),
+    id: S.String,
+    url: S.String,
+  }),
+).annotate({
+  identifier: "ContactUpdatedTagsEventObject",
+}) as any as S.Schema<M.ContactUpdatedTagsEventObject>;
+
+export type ContactUpdatedTagsEventData = M.ContactUpdatedTagsEventData;
+export const ContactUpdatedTagsEventData = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    tagIds: S.Array(S.String),
+  }),
+).annotate({
+  identifier: "ContactUpdatedTagsEventData",
+}) as any as S.Schema<M.ContactUpdatedTagsEventData>;
+
+export type ContactUpdatedPhoneNumbersEvent = M.ContactUpdatedPhoneNumbersEvent;
+export const ContactUpdatedPhoneNumbersEvent = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    id: S.String,
+    seq: S.Number,
+    type: S.Literal("contact.updated.phoneNumbers"),
+    apiVersion: S.Literal("2"),
+    createdAt: S.String,
+    object: ContactUpdatedPhoneNumbersEventObject,
+    data: S.Unknown,
+  }),
+).annotate({
+  identifier: "ContactUpdatedPhoneNumbersEvent",
+}) as any as S.Schema<M.ContactUpdatedPhoneNumbersEvent>;
+
+export type ContactUpdatedPhoneNumbersEventObject = M.ContactUpdatedPhoneNumbersEventObject;
+export const ContactUpdatedPhoneNumbersEventObject = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    type: S.Literal("contact"),
+    id: S.String,
+    url: S.String,
+  }),
+).annotate({
+  identifier: "ContactUpdatedPhoneNumbersEventObject",
+}) as any as S.Schema<M.ContactUpdatedPhoneNumbersEventObject>;
+
+export type ContactUpdatedProfilesEvent = M.ContactUpdatedProfilesEvent;
+export const ContactUpdatedProfilesEvent = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    id: S.String,
+    seq: S.Number,
+    type: S.Literal("contact.updated.profiles"),
+    apiVersion: S.Literal("2"),
+    createdAt: S.String,
+    object: ContactUpdatedProfilesEventObject,
+    data: S.Unknown,
+  }),
+).annotate({
+  identifier: "ContactUpdatedProfilesEvent",
+}) as any as S.Schema<M.ContactUpdatedProfilesEvent>;
+
+export type ContactUpdatedProfilesEventObject = M.ContactUpdatedProfilesEventObject;
+export const ContactUpdatedProfilesEventObject = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    type: S.Literal("contact"),
+    id: S.String,
+    url: S.String,
+  }),
+).annotate({
+  identifier: "ContactUpdatedProfilesEventObject",
+}) as any as S.Schema<M.ContactUpdatedProfilesEventObject>;
+
+export type ContactUpdatedAssigneeEvent = M.ContactUpdatedAssigneeEvent;
+export const ContactUpdatedAssigneeEvent = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    id: S.String,
+    seq: S.Number,
+    type: S.Literal("contact.updated.assignee"),
+    apiVersion: S.Literal("2"),
+    createdAt: S.String,
+    object: ContactUpdatedAssigneeEventObject,
+    data: ContactUpdatedAssigneeEventData,
+  }),
+).annotate({
+  identifier: "ContactUpdatedAssigneeEvent",
+}) as any as S.Schema<M.ContactUpdatedAssigneeEvent>;
+
+export type ContactUpdatedAssigneeEventObject = M.ContactUpdatedAssigneeEventObject;
+export const ContactUpdatedAssigneeEventObject = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    type: S.Literal("contact"),
+    id: S.String,
+    url: S.String,
+  }),
+).annotate({
+  identifier: "ContactUpdatedAssigneeEventObject",
+}) as any as S.Schema<M.ContactUpdatedAssigneeEventObject>;
+
+export type ContactUpdatedAssigneeEventData = M.ContactUpdatedAssigneeEventData;
+export const ContactUpdatedAssigneeEventData = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    assigneeId: S.NullOr(S.String),
+  }),
+).annotate({
+  identifier: "ContactUpdatedAssigneeEventData",
+}) as any as S.Schema<M.ContactUpdatedAssigneeEventData>;
+
+export type ContactUpdatedValuationEvent = M.ContactUpdatedValuationEvent;
+export const ContactUpdatedValuationEvent = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    id: S.String,
+    seq: S.Number,
+    type: S.Literal("contact.updated.valuation"),
+    apiVersion: S.Literal("2"),
+    createdAt: S.String,
+    object: ContactUpdatedValuationEventObject,
+    data: ContactUpdatedValuationEventData,
+  }),
+).annotate({
+  identifier: "ContactUpdatedValuationEvent",
+}) as any as S.Schema<M.ContactUpdatedValuationEvent>;
+
+export type ContactUpdatedValuationEventObject = M.ContactUpdatedValuationEventObject;
+export const ContactUpdatedValuationEventObject = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    type: S.Literal("contact"),
+    id: S.String,
+    url: S.String,
+  }),
+).annotate({
+  identifier: "ContactUpdatedValuationEventObject",
+}) as any as S.Schema<M.ContactUpdatedValuationEventObject>;
+
+export type ContactUpdatedValuationEventData = M.ContactUpdatedValuationEventData;
+export const ContactUpdatedValuationEventData = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    valuation: S.NullOr(ContactUpdatedValuationEventDataValuation),
+  }),
+).annotate({
+  identifier: "ContactUpdatedValuationEventData",
+}) as any as S.Schema<M.ContactUpdatedValuationEventData>;
+
+export type ContactUpdatedValuationEventDataValuation = M.ContactUpdatedValuationEventDataValuation;
+export const ContactUpdatedValuationEventDataValuation = /*@__PURE__*/ S.suspend(() =>
+  S.Union([S.Number, ContactUpdatedValuationEventDataValuationString]),
+).annotate({
+  identifier: "ContactUpdatedValuationEventDataValuation",
+}) as any as S.Schema<M.ContactUpdatedValuationEventDataValuation>;
+
+export type ContactUpdatedValuationEventDataValuationString =
+  M.ContactUpdatedValuationEventDataValuationString;
+export const ContactUpdatedValuationEventDataValuationString =
+  /*@__PURE__*/ S.String as any as S.Schema<M.ContactUpdatedValuationEventDataValuationString>;
+
+export type ContactUpdatedNotesEvent = M.ContactUpdatedNotesEvent;
+export const ContactUpdatedNotesEvent = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    id: S.String,
+    seq: S.Number,
+    type: S.Literal("contact.updated.notes"),
+    apiVersion: S.Literal("2"),
+    createdAt: S.String,
+    object: ContactUpdatedNotesEventObject,
+    data: ContactUpdatedNotesEventData,
+  }),
+).annotate({
+  identifier: "ContactUpdatedNotesEvent",
+}) as any as S.Schema<M.ContactUpdatedNotesEvent>;
+
+export type ContactUpdatedNotesEventObject = M.ContactUpdatedNotesEventObject;
+export const ContactUpdatedNotesEventObject = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    type: S.Literal("contact"),
+    id: S.String,
+    url: S.String,
+  }),
+).annotate({
+  identifier: "ContactUpdatedNotesEventObject",
+}) as any as S.Schema<M.ContactUpdatedNotesEventObject>;
+
+export type ContactUpdatedNotesEventData = M.ContactUpdatedNotesEventData;
+export const ContactUpdatedNotesEventData = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    notes: S.NullOr(S.String),
+  }),
+).annotate({
+  identifier: "ContactUpdatedNotesEventData",
+}) as any as S.Schema<M.ContactUpdatedNotesEventData>;
+
+export type ContactUpdatedSuggestionsEvent = M.ContactUpdatedSuggestionsEvent;
+export const ContactUpdatedSuggestionsEvent = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    id: S.String,
+    seq: S.Number,
+    type: S.Literal("contact.updated.suggestions"),
+    apiVersion: S.Literal("2"),
+    createdAt: S.String,
+    object: ContactUpdatedSuggestionsEventObject,
+    data: ContactUpdatedSuggestionsEventData,
+  }),
+).annotate({
+  identifier: "ContactUpdatedSuggestionsEvent",
+}) as any as S.Schema<M.ContactUpdatedSuggestionsEvent>;
+
+export type ContactUpdatedSuggestionsEventObject = M.ContactUpdatedSuggestionsEventObject;
+export const ContactUpdatedSuggestionsEventObject = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    type: S.Literal("contact"),
+    id: S.String,
+    url: S.String,
+  }),
+).annotate({
+  identifier: "ContactUpdatedSuggestionsEventObject",
+}) as any as S.Schema<M.ContactUpdatedSuggestionsEventObject>;
+
+export type ContactUpdatedSuggestionsEventData = M.ContactUpdatedSuggestionsEventData;
+export const ContactUpdatedSuggestionsEventData = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    suggestionId: S.String,
+  }),
+).annotate({
+  identifier: "ContactUpdatedSuggestionsEventData",
+}) as any as S.Schema<M.ContactUpdatedSuggestionsEventData>;
+
 export type EventPageLastSeq = M.EventPageLastSeq;
 export const EventPageLastSeq = /*@__PURE__*/ S.suspend(() =>
   S.Union([S.Number, EventPageLastSeqString]),
@@ -3263,3 +3819,22 @@ export const MessagesSendResponse = /*@__PURE__*/ S.suspend(() =>
     httpStatus: S.Number.pipe(T.ResponseCode()),
   }),
 ).annotate({ identifier: "MessagesSendResponse" }) as any as S.Schema<M.MessagesSendResponse>;
+
+export type SuggestionKindInput = M.SuggestionKindInput;
+export const SuggestionKindInput = /*@__PURE__*/ S.Literals([
+  "email",
+  "username",
+  "mention",
+  "nameAndPicture",
+  "picture",
+  "name",
+  "domain",
+  "company",
+  "handle",
+]) as any as S.Schema<M.SuggestionKindInput>;
+
+export type SuggestionDecisionKindInput = M.SuggestionDecisionKindInput;
+export const SuggestionDecisionKindInput = /*@__PURE__*/ S.Literals([
+  "merge",
+  "dismiss",
+]) as any as S.Schema<M.SuggestionDecisionKindInput>;

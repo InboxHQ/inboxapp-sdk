@@ -41,6 +41,7 @@ class Converter {
   private readonly shapes: Record<string, Shape> = {};
   private readonly names = new Set<string>();
   private readonly componentIds = new Map<string, string>();
+  private readonly sharedErrorCodes = new Set<string>();
   private readonly errorStatuses = new Map<string, Set<number>>();
   private readonly services = new Map<string, ServiceShape>();
   private readonly document: Json;
@@ -49,6 +50,16 @@ class Converter {
   constructor(document: Json, options: ConvertOptions) {
     this.document = document;
     this.options = options;
+
+    // Distinct envelopes can share a code (e.g. 409 and 422 cannotMerge).
+    // Keep their component names so each Smithy shape retains its status and details.
+    const codes = new Set<string>();
+    for (const schema of Object.values<Json>(document.components?.schemas ?? {})) {
+      const code = errorCodeOf(schema);
+      if (!code) continue;
+      if (codes.has(code)) this.sharedErrorCodes.add(code);
+      codes.add(code);
+    }
   }
 
   convert(): Model {
@@ -307,7 +318,7 @@ class Converter {
     if (!schema) throw new Error(`Unknown component: ${name}`);
 
     const errorCode = errorCodeOf(schema);
-    const shape = errorCode ? pascalCase(errorCode) : name;
+    const shape = errorCode && !this.sharedErrorCodes.has(errorCode) ? pascalCase(errorCode) : name;
     if (this.names.has(shape)) throw new Error(`Component name is taken: ${shape}`);
     const id = shapeId(shape);
     this.componentIds.set(name, id);
@@ -553,7 +564,8 @@ function errorCodeOf(schema: Json): string | undefined {
   const properties = schema.properties;
   if (schema.type !== "object" || !properties) return undefined;
   const keys = Object.keys(properties).sort().join(",");
-  if (keys !== "code,details,message,requestId") return undefined;
+  if (keys !== "code,details,message,requestId" && keys !== "code,message,requestId")
+    return undefined;
   const codes = properties.code.enum;
   return Array.isArray(codes) && codes.length === 1 ? codes[0] : undefined;
 }

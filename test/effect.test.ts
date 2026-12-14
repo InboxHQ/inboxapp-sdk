@@ -156,6 +156,48 @@ describe("errors", () => {
     expect(result).toBeNull();
   });
 
+  it.each([
+    [409, "invalidGroup", Inboxapp.Category.ConflictError],
+    [422, "tooFew", Inboxapp.Category.BadRequestError],
+  ] as const)("classifies cannotMerge by its HTTP status %i", async (status, reason, category) => {
+    const mock = mockHttpClient({ status, body: errorBody("cannotMerge", { reason }) });
+    const decision = Inboxapp.contacts.decideSuggestion({
+      suggestionId: "s1",
+      contactIds: ["a", "b"],
+      decision: "merge",
+    });
+    const error = await run(Effect.flip(decision), mock);
+
+    expect(error).toBeInstanceOf(Inboxapp.CannotMerge);
+    expect(error).toMatchObject({ status, details: { reason } });
+    expect(Inboxapp.Category.hasCategory(error, category)).toBe(true);
+  });
+
+  it("normalizes missing details on a profile lookup failure", async () => {
+    const mock = mockHttpClient({
+      status: 404,
+      body: {
+        code: "profileNotFound",
+        message: "No match",
+        requestId: "req_test",
+      },
+    });
+    const link = Inboxapp.contacts.linkProfile({
+      contactId: "c1",
+      platform: "linkedin",
+      username: "jane",
+    });
+    const error = await run(Effect.flip(link), mock);
+
+    expect(error).toBeInstanceOf(Inboxapp.ProfileNotFound);
+    expect(error).toMatchObject({ details: null });
+    expect(mock.requests[0]).toMatchObject({
+      method: "POST",
+      url: `${BASE}/contacts/c1/profiles`,
+      body: { platform: "linkedin", username: "jane" },
+    });
+  });
+
   it("fails with UnknownInboxappError for a code it does not know", async () => {
     const mock = mockHttpClient({ status: 418, body: errorBody("teapotRequired", { cups: 2 }) });
 
@@ -225,6 +267,33 @@ describe("response validation", () => {
     );
 
     expect(error).toBeInstanceOf(Inboxapp.InboxappParseError);
+  });
+
+  it("decodes a contact with expanded suggestions and a new kind", async () => {
+    const createdAt = "2026-12-01T00:00:00Z";
+    const contact = {
+      id: "a",
+      profiles: [],
+      statusId: null,
+      tagIds: [],
+      phones: [],
+      notes: null,
+      socials: [{ kind: "github", handle: "jane", url: "https://github.com/jane", profileIds: [] }],
+      valuation: null,
+      assigneeId: null,
+      createdAt,
+      updatedAt: createdAt,
+      suggestions: [
+        { id: "s1", type: "merge", kind: "futureKind", contactIds: ["a", "b"], createdAt },
+      ],
+    };
+    const mock = mockHttpClient({ body: contact });
+    const get = Inboxapp.contacts.get({ contactId: "a", expand: ["suggestions"] });
+
+    await expect(
+      run(get.pipe(Effect.provide(Inboxapp.ResponseValidation.strict)), mock),
+    ).resolves.toEqual(contact);
+    expect(mock.requests[0]?.url).toBe(`${BASE}/contacts/a?expand=suggestions`);
   });
 
   it("accepts platforms, tags and enum values it does not know in strict mode", async () => {

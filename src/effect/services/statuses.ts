@@ -37,7 +37,7 @@ export const CreateRequest = /*@__PURE__*/ S.suspend(() =>
   }).pipe(T.Http({ method: "POST", uri: "/statuses", code: 201 })),
 ).annotate({ identifier: "StatusesCreateRequest" }) as any as S.Schema<M.StatusesCreateRequest>;
 
-export type CreateError = E.WorkspaceLocked | E.NameTaken | InboxappOpError;
+export type CreateError = E.NameTaken | InboxappOpError;
 /** Create status */
 export const create: API.OperationMethod<
   M.StatusesCreateRequest,
@@ -48,7 +48,7 @@ export const create: API.OperationMethod<
   id: "statuses.create",
   input: CreateRequest,
   output: Model.Status,
-  errors: [E.WorkspaceLocked, E.NameTaken],
+  errors: [E.NameTaken],
   protocol: InboxappProtocol,
   retry: Retry.Retry,
 }));
@@ -81,7 +81,7 @@ export const UpdateRequest = /*@__PURE__*/ S.suspend(() =>
   }).pipe(T.Http({ method: "PATCH", uri: "/statuses/{statusRef}", code: 200 })),
 ).annotate({ identifier: "StatusesUpdateRequest" }) as any as S.Schema<M.StatusesUpdateRequest>;
 
-export type UpdateError = E.WorkspaceLocked | E.StatusNotFound | E.NameTaken | InboxappOpError;
+export type UpdateError = E.StatusNotFound | E.NameTaken | InboxappOpError;
 /** Update status */
 export const update: API.OperationMethod<
   M.StatusesUpdateRequest,
@@ -92,7 +92,7 @@ export const update: API.OperationMethod<
   id: "statuses.update",
   input: UpdateRequest,
   output: Model.Status,
-  errors: [E.WorkspaceLocked, E.StatusNotFound, E.NameTaken],
+  errors: [E.StatusNotFound, E.NameTaken],
   protocol: InboxappProtocol,
   retry: Retry.Retry,
 }));
@@ -104,13 +104,13 @@ export const DeleteRequest = /*@__PURE__*/ S.suspend(() =>
   }).pipe(T.Http({ method: "DELETE", uri: "/statuses/{statusRef}", code: 204 })),
 ).annotate({ identifier: "StatusesDeleteRequest" }) as any as S.Schema<M.StatusesDeleteRequest>;
 
-export type DeleteError = E.WorkspaceLocked | E.StatusNotFound | InboxappOpError;
+export type DeleteError = E.StatusNotFound | InboxappOpError;
 /** Delete status */
 const delete_: API.OperationMethod<M.StatusesDeleteRequest, void, DeleteError, InboxappOpContext> =
   /*@__PURE__*/ API.make(() => ({
     id: "statuses.delete",
     input: DeleteRequest,
-    errors: [E.WorkspaceLocked, E.StatusNotFound],
+    errors: [E.StatusNotFound],
     protocol: InboxappProtocol,
     retry: Retry.Retry,
   }));

@@ -22,7 +22,11 @@ export const ListRequest = /*@__PURE__*/ S.suspend(() =>
   }).pipe(T.Http({ method: "GET", uri: "/contacts", code: 200 })),
 ).annotate({ identifier: "ContactsListRequest" }) as any as S.Schema<M.ContactsListRequest>;
 
-export type ListError = E.InvalidCursor | E.PlatformNotAvailable | InboxappOpError;
+export type ListError =
+  | E.InvalidCursor
+  | E.PlatformNotAvailable
+  | E.SearchUnavailable
+  | InboxappOpError;
 /**
  * Find contacts
  *
@@ -38,7 +42,7 @@ export const list: API.PaginatedOperationMethod<
   id: "contacts.list",
   input: ListRequest,
   output: Model.ContactPage,
-  errors: [E.InvalidCursor, E.PlatformNotAvailable],
+  errors: [E.InvalidCursor, E.PlatformNotAvailable, E.SearchUnavailable],
   protocol: InboxappProtocol,
   retry: Retry.Retry,
   pagination: {
@@ -50,6 +54,107 @@ export const list: API.PaginatedOperationMethod<
   },
 }));
 
+export type ListSuggestionsRequest = M.ContactsListSuggestionsRequest;
+export const ListSuggestionsRequest = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    kind: S.optional(Model.SuggestionKindInput).pipe(T.Query("kind")),
+    expand: S.optional(S.Array(S.Literal("contacts"))).pipe(T.Query("expand")),
+    limit: S.optional(S.Number).pipe(T.Query("limit")),
+    cursor: S.optional(S.String).pipe(T.Query("cursor")),
+  }).pipe(T.Http({ method: "GET", uri: "/contacts/suggestions", code: 200 })),
+).annotate({
+  identifier: "ContactsListSuggestionsRequest",
+}) as any as S.Schema<M.ContactsListSuggestionsRequest>;
+
+export type ListSuggestionsError = E.InvalidCursor | E.SearchUnavailable | InboxappOpError;
+/**
+ * List suggestions
+ *
+ * Lists the team's merge suggestions: contacts that are probably the same person, as Possible duplicates shows them. Suggestions too large to review, those with a bot contact, and those with a contact on a platform unavailable to the team are left out.
+ *
+ * Strongest `kind` first, as Possible duplicates orders its sections. A page can hold fewer than `limit` suggestions, even none, and still have a `nextCursor`: read until it is `null`. While suggestions are rebuilt, one can repeat on a later page or be missed until the next pass, so key them by `id`. A cursor read before Inboxapp rebuilds its search index fails with `invalidCursor`: start again from the first page.
+ *
+ * `expand=contacts` embeds each suggestion's contacts, at most 1,000 a page: a page ends before the suggestion that would take it past 1,000.
+ */
+export const listSuggestions: API.PaginatedOperationMethod<
+  M.ContactsListSuggestionsRequest,
+  M.SuggestionPage,
+  ListSuggestionsError,
+  InboxappOpContext,
+  M.Suggestion
+> = /*@__PURE__*/ API.makePaginated(() => ({
+  id: "contacts.listSuggestions",
+  input: ListSuggestionsRequest,
+  output: Model.SuggestionPage,
+  errors: [E.InvalidCursor, E.SearchUnavailable],
+  protocol: InboxappProtocol,
+  retry: Retry.Retry,
+  pagination: {
+    mode: "cursor",
+    inputToken: "cursor",
+    outputToken: "nextCursor",
+    items: "data",
+    pageSize: "limit",
+  },
+}));
+
+export type DecideSuggestionRequest = M.ContactsDecideSuggestionRequest;
+export const DecideSuggestionRequest = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    idempotencyKey: S.optional(S.String).pipe(T.Header("Idempotency-Key")),
+    suggestionId: Model.Cuid2,
+    contactIds: S.Array(Model.Cuid2),
+    decision: Model.SuggestionDecisionKindInput,
+    keep: S.optional(Model.Cuid2),
+    leaveOut: S.optional(S.Array(Model.Cuid2)),
+    replace: S.optional(S.Array(Model.SuggestionDecisionReplaceItem)),
+  }).pipe(T.Http({ method: "POST", uri: "/contacts/suggestions/decide", code: 202 })),
+).annotate({
+  identifier: "ContactsDecideSuggestionRequest",
+}) as any as S.Schema<M.ContactsDecideSuggestionRequest>;
+
+export type DecideSuggestionError =
+  | E.SuggestionNotFound
+  | E.ContactNotFound
+  | E.SuggestionChanged
+  | E.MergeBusy
+  | E.CannotMerge
+  | E.InvalidChoice
+  | E.SearchUnavailable
+  | InboxappOpError;
+/**
+ * Decide suggestion
+ *
+ * Merges a suggestion's contacts, or dismisses it, as Possible duplicates does. Name every contact of the suggestion in `contactIds` as you read it. The request compares them with the suggestion's contacts now, then checks its open matches once it holds their locks: when the contacts differ, or one joins, leaves or matches again while the request runs, nothing changes and the request fails with `suggestionChanged`, so read the suggestion again before you retry. A change since your read that leaves the same contacts isn't caught, even when it changes the `kind`. A suggestion is unlisted until the next rebuild settles a change to its contacts, so a `suggestionNotFound` right after a read can clear when you read it again.
+ *
+ * `merge` merges the contacts, and this API can't undo it: their profiles, tags and other CRM state move to the one kept, and the others are deleted. `keep`, `leaveOut` and `replace` change what merges, as Keep, Leave out and Replace… do. A merge is accepted at once and lands in the background, so a contact already in a merge that hasn't landed fails with `mergeBusy`.
+ *
+ * `dismiss` records that the contacts aren't the same person: every match among them is dismissed and isn't suggested again, and this API can't undo it.
+ *
+ * `202` once the decision is accepted. The optional `Idempotency-Key` header makes a retry safe: the same key and body replay an accepted decision and never decide twice, and a refused request can be tried again. The key is scoped to its body, so the same key with a different body is a new decision, never `idempotencyKeyReused`.
+ */
+export const decideSuggestion: API.OperationMethod<
+  M.ContactsDecideSuggestionRequest,
+  M.SuggestionDecided,
+  DecideSuggestionError,
+  InboxappOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  id: "contacts.decideSuggestion",
+  input: DecideSuggestionRequest,
+  output: Model.SuggestionDecided,
+  errors: [
+    E.SuggestionNotFound,
+    E.ContactNotFound,
+    E.SuggestionChanged,
+    E.MergeBusy,
+    E.CannotMerge,
+    E.InvalidChoice,
+    E.SearchUnavailable,
+  ],
+  protocol: InboxappProtocol,
+  retry: Retry.Retry,
+}));
+
 export type GetRequest = M.ContactsGetRequest;
 export const GetRequest = /*@__PURE__*/ S.suspend(() =>
   S.Struct({
@@ -58,7 +163,11 @@ export const GetRequest = /*@__PURE__*/ S.suspend(() =>
   }).pipe(T.Http({ method: "GET", uri: "/contacts/{contactId}", code: 200 })),
 ).annotate({ identifier: "ContactsGetRequest" }) as any as S.Schema<M.ContactsGetRequest>;
 
-export type GetError = E.PlatformNotAvailable | E.ContactNotFound | InboxappOpError;
+export type GetError =
+  | E.PlatformNotAvailable
+  | E.ContactNotFound
+  | E.SearchUnavailable
+  | InboxappOpError;
 /** Get contact */
 export const get: API.OperationMethod<
   M.ContactsGetRequest,
@@ -69,7 +178,7 @@ export const get: API.OperationMethod<
   id: "contacts.get",
   input: GetRequest,
   output: Model.Contact,
-  errors: [E.PlatformNotAvailable, E.ContactNotFound],
+  errors: [E.PlatformNotAvailable, E.ContactNotFound, E.SearchUnavailable],
   protocol: InboxappProtocol,
   retry: Retry.Retry,
 }));
@@ -82,14 +191,12 @@ export const UpdateRequest = /*@__PURE__*/ S.suspend(() =>
     notes: S.optional(S.NullOr(S.String)),
     valuation: S.optional(S.NullOr(S.Number)),
     assigneeId: S.optional(S.NullOr(Model.Cuid2)),
+    phones: S.optional(Model.ContactUpdatePhones),
+    socials: S.optional(Model.ContactUpdateSocials),
   }).pipe(T.Http({ method: "PATCH", uri: "/contacts/{contactId}", code: 200 })),
 ).annotate({ identifier: "ContactsUpdateRequest" }) as any as S.Schema<M.ContactsUpdateRequest>;
 
-export type UpdateError =
-  | E.PlatformNotAvailable
-  | E.WorkspaceLocked
-  | E.ContactNotFound
-  | InboxappOpError;
+export type UpdateError = E.PlatformNotAvailable | E.ContactNotFound | InboxappOpError;
 /** Update contact */
 export const update: API.OperationMethod<
   M.ContactsUpdateRequest,
@@ -100,7 +207,157 @@ export const update: API.OperationMethod<
   id: "contacts.update",
   input: UpdateRequest,
   output: Model.Contact,
-  errors: [E.PlatformNotAvailable, E.WorkspaceLocked, E.ContactNotFound],
+  errors: [E.PlatformNotAvailable, E.ContactNotFound],
+  protocol: InboxappProtocol,
+  retry: Retry.Retry,
+}));
+
+export type MergeRequest = M.ContactsMergeRequest;
+export const MergeRequest = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    contactId: Model.Cuid2.pipe(T.Label()),
+    idempotencyKey: S.optional(S.String).pipe(T.Header("Idempotency-Key")),
+    contactIds: S.Array(Model.Cuid2),
+  }).pipe(T.Http({ method: "POST", uri: "/contacts/{contactId}/merge", code: 202 })),
+).annotate({ identifier: "ContactsMergeRequest" }) as any as S.Schema<M.ContactsMergeRequest>;
+
+export type MergeError = E.ContactNotFound | E.MergeBusy | E.SameContact | InboxappOpError;
+/**
+ * Merge contacts
+ *
+ * Merges `contactIds` into the contact `contactId` names, which is kept: their profiles, tags and other CRM state move to it, and they are deleted. It merges whether or not they're suggested as the same person, and this API can't undo it.
+ *
+ * `202` once the merge is accepted. It lands in the background, so a contact already in a merge that hasn't landed fails with `mergeBusy`. The contacts merged away send `contact.deleted` with `mergedInto`, and the kept one sends `contact.updated.*` for the status, tags, assignee, valuation, notes, phone numbers and profiles it gained, or one `contact.updated` to a webhook subscribed to it; custom attributes send none. `.phoneNumbers` covers the numbers members added that it carried over, and a moved profile that publishes a phone number sends `.profiles`.
+ *
+ * The optional `Idempotency-Key` header makes a retry safe: the same key and body replay an accepted merge and never merge twice, and a refused attempt can be tried again.
+ */
+export const merge: API.OperationMethod<
+  M.ContactsMergeRequest,
+  M.MergeAccepted,
+  MergeError,
+  InboxappOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  id: "contacts.merge",
+  input: MergeRequest,
+  output: Model.MergeAccepted,
+  errors: [E.ContactNotFound, E.MergeBusy, E.SameContact],
+  protocol: InboxappProtocol,
+  retry: Retry.Retry,
+}));
+
+export type LinkProfileRequest = M.ContactsLinkProfileRequest;
+export const LinkProfileRequest = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    contactId: Model.Cuid2.pipe(T.Label()),
+    profileId: S.optional(Model.Cuid2),
+    platform: S.optional(Model.Platform),
+    username: S.optional(S.String),
+  }).pipe(T.Http({ method: "POST", uri: "/contacts/{contactId}/profiles", code: 200 })),
+).annotate({
+  identifier: "ContactsLinkProfileRequest",
+}) as any as S.Schema<M.ContactsLinkProfileRequest>;
+
+export type LinkProfileError =
+  | E.PlatformNotAvailable
+  | E.PlanRequired
+  | E.ContactNotFound
+  | E.ProfileNotFound
+  | E.ProfileOnAnotherContact
+  | E.AccountLinkDisconnected
+  | E.IntegrationSetupRequired
+  | E.NoAccountLink
+  | E.CapabilityNotSupported
+  | E.ProfileLookupRateLimited
+  | E.PlatformRateLimited
+  | E.PlatformError
+  | E.PlatformUnavailable
+  | InboxappOpError;
+/**
+ * Link profile to contact
+ *
+ * Adds a person's profile to the contact, as adding a profile does in the app, and answers the contact. Name the profile by `profileId` alone, or by `platform` and `username` together, never both. A profile already on the contact changes nothing. A profile on another of the team's contacts stays there and fails with `profileOnAnotherContact`: to put the two together, merge them with `POST /contacts/{contactId}/merge`.
+ *
+ * A `username`, and a `profileId` none of the team's contacts holds, need the Advanced API add-on, and an active account link on its platform that can look people up (else `noAccountLink`). A `username` is always looked up live through that account link, since a username can move to someone else: it needs looking up people enabled for the team (else `capabilityNotSupported`), and each lookup spends the team's limit of 20 lookups per minute, 300 per hour and 1500 per day, and the account link's 20 calls to the platform per minute, 300 per hour and 1500 per day, shared with Look up people. A `profileId` spends neither.
+ *
+ * The contact sends `contact.updated.profiles` (or `contact.updated`, to a webhook subscribed to it) when the profile joins it, and nothing when it was already there.
+ */
+export const linkProfile: API.OperationMethod<
+  M.ContactsLinkProfileRequest,
+  M.Contact,
+  LinkProfileError,
+  InboxappOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  id: "contacts.linkProfile",
+  input: LinkProfileRequest,
+  output: Model.Contact,
+  errors: [
+    E.PlatformNotAvailable,
+    E.PlanRequired,
+    E.ContactNotFound,
+    E.ProfileNotFound,
+    E.ProfileOnAnotherContact,
+    E.AccountLinkDisconnected,
+    E.IntegrationSetupRequired,
+    E.NoAccountLink,
+    E.CapabilityNotSupported,
+    E.ProfileLookupRateLimited,
+    E.PlatformRateLimited,
+    E.PlatformError,
+    E.PlatformUnavailable,
+  ],
+  protocol: InboxappProtocol,
+  retry: Retry.Retry,
+}));
+
+export type UnlinkProfileRequest = M.ContactsUnlinkProfileRequest;
+export const UnlinkProfileRequest = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    contactId: Model.Cuid2.pipe(T.Label()),
+    profileId: Model.Cuid2.pipe(T.Label()),
+    idempotencyKey: S.optional(S.String).pipe(T.Header("Idempotency-Key")),
+  }).pipe(
+    T.Http({ method: "DELETE", uri: "/contacts/{contactId}/profiles/{profileId}", code: 200 }),
+  ),
+).annotate({
+  identifier: "ContactsUnlinkProfileRequest",
+}) as any as S.Schema<M.ContactsUnlinkProfileRequest>;
+
+export type UnlinkProfileError =
+  | E.PlatformNotAvailable
+  | E.ContactNotFound
+  | E.ProfileNotLinked
+  | E.LastProfile
+  | E.LastVisibleProfile
+  | E.ProfileHidden
+  | E.IdempotencyKeyReused
+  | InboxappOpError;
+/**
+ * Unlink profile from contact
+ *
+ * Moves one of the contact's profiles to a new contact of its own, as Unlink does in the app, and answers both. The contact keeps its CRM state, and the new contact starts with none. The two aren't suggested as the same person again.
+ *
+ * A contact keeps at least one profile your team can see: unlinking its only profile fails with `lastProfile`, and one whose contact would be left with only bots or profiles on platforms your team can't use fails with `lastVisibleProfile`. A bot profile fails with `profileHidden`, since its own contact couldn't be shown, and a profile on a platform your team can't use fails with `platformNotAvailable`.
+ *
+ * The new contact sends `contact.created`, and both send `contact.updated.profiles` (or `contact.updated`, to a webhook subscribed to it). The optional `Idempotency-Key` header names the new contact, scoped to the team and the path. A retry with the same key answers with the contact the first request made, and never unlinks twice, while that contact still holds the profile. Once that contact is merged back into the one it came from, the key fails with `idempotencyKeyReused`, and once the contact you unlinked from is merged away, a retry fails with `404`.
+ */
+export const unlinkProfile: API.OperationMethod<
+  M.ContactsUnlinkProfileRequest,
+  M.ProfileUnlinked,
+  UnlinkProfileError,
+  InboxappOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  id: "contacts.unlinkProfile",
+  input: UnlinkProfileRequest,
+  output: Model.ProfileUnlinked,
+  errors: [
+    E.PlatformNotAvailable,
+    E.ContactNotFound,
+    E.ProfileNotLinked,
+    E.LastProfile,
+    E.LastVisibleProfile,
+    E.ProfileHidden,
+    E.IdempotencyKeyReused,
+  ],
   protocol: InboxappProtocol,
   retry: Retry.Retry,
 }));
@@ -115,7 +372,6 @@ export const AddTagRequest = /*@__PURE__*/ S.suspend(() =>
 
 export type AddTagError =
   | E.PlatformNotAvailable
-  | E.WorkspaceLocked
   | E.ContactNotFound
   | E.TagNotFound
   | InboxappOpError;
@@ -132,7 +388,7 @@ export const addTag: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   id: "contacts.addTag",
   input: AddTagRequest,
-  errors: [E.PlatformNotAvailable, E.WorkspaceLocked, E.ContactNotFound, E.TagNotFound],
+  errors: [E.PlatformNotAvailable, E.ContactNotFound, E.TagNotFound],
   protocol: InboxappProtocol,
   retry: Retry.Retry,
 }));
@@ -149,7 +405,6 @@ export const RemoveTagRequest = /*@__PURE__*/ S.suspend(() =>
 
 export type RemoveTagError =
   | E.PlatformNotAvailable
-  | E.WorkspaceLocked
   | E.ContactNotFound
   | E.TagNotFound
   | InboxappOpError;
@@ -166,7 +421,7 @@ export const removeTag: API.OperationMethod<
 > = /*@__PURE__*/ API.make(() => ({
   id: "contacts.removeTag",
   input: RemoveTagRequest,
-  errors: [E.PlatformNotAvailable, E.WorkspaceLocked, E.ContactNotFound, E.TagNotFound],
+  errors: [E.PlatformNotAvailable, E.ContactNotFound, E.TagNotFound],
   protocol: InboxappProtocol,
   retry: Retry.Retry,
 }));

@@ -318,7 +318,7 @@ export interface AccountLinksGetRequest {
   accountLinkId: Cuid2;
 }
 
-export type ContactsListRequestExpandItem = "status" | "tags" | "assignee";
+export type ContactsListRequestExpandItem = "status" | "tags" | "assignee" | "suggestions";
 
 export interface ContactsListRequest {
   /** Contacts with a profile on these platforms. Defaults to every platform available to the team. `platformId` needs exactly one. Repeat the key to match any of several. */
@@ -354,6 +354,8 @@ export interface Contact {
   tagIds: Array<string>;
   /** Each number once: the profiles' own, then those team members added. */
   phones: Array<ContactPhone>;
+  /** Each social once: the profiles' own, then those team members added that no profile holds, in the order members put them. */
+  socials: Array<ContactSocial>;
   notes: string | null;
   /** What the person is worth to the team, in the team's `currency`. */
   valuation: ContactValuation | null;
@@ -364,6 +366,8 @@ export interface Contact {
   status?: Status;
   tags?: Array<Tag>;
   assignee?: Member;
+  /** The suggestions the contact is a member of, as `GET /contacts/suggestions` lists them. */
+  suggestions?: Array<Suggestion>;
 }
 
 /** One person's account on one platform. Profile data is shared across teams; the team's own data about the person is on their contact. */
@@ -561,6 +565,19 @@ export interface ContactPhone {
   profileIds: Array<string>;
 }
 
+export interface ContactSocial {
+  kind: SocialKind;
+  /** Normalized: lowercase, a number in E.164, an address in lowercase. */
+  handle: string;
+  /** The link to open: the profile's page, or `mailto:` for an email address. `null` when the handle has none, such as a WhatsApp username. */
+  url: string | null;
+  /** The contact's profiles that hold this social. Empty when a team member added it. */
+  profileIds: Array<string>;
+}
+
+/** Where a social handle lives. A kind named like a platform is that platform's; the rest only link out. Every team can use twitter, linkedin, telegram, whatsapp, instagram, tiktok, youtube, github, facebook; a team may have others enabled. */
+export type SocialKind = string;
+
 /** What the person is worth to the team, in the team's `currency`. */
 export type ContactValuation = number | ContactValuationString;
 
@@ -585,12 +602,144 @@ export interface Tag {
   color: string;
 }
 
-export type ContactsGetRequestExpandItem = "status" | "tags" | "assignee";
+/** Contacts Inboxapp suggests are one person, as Possible duplicates shows them. Suggestions too large to review, those with a bot contact, and those with a contact on a platform unavailable to the team are left out. */
+export interface Suggestion {
+  /** Stays the same while contacts join and leave the suggestion. Key suggestions by it. */
+  id: string;
+  /** `merge`: the contacts are probably the same person. Ignore types you don't know. */
+  type: "merge";
+  kind: SuggestionKind;
+  /** Two or more contacts, the one the suggestion is anchored on first. */
+  contactIds: Array<string>;
+  createdAt: string;
+  /** The contacts of `contactIds`, in the same order. */
+  contacts?: Array<Contact>;
+}
+
+/** The weakest evidence every member's place in the suggestion depends on, strongest first: `email`, the same email address; `username`, the same username; `mention`, a bio mentions the other's username; `nameAndPicture`, the same name and photo; `picture`, the same photo; `name`, the same name; `domain`, the same website in their bios; `company`, the same company; `handle`, a similar name or username. Ignore kinds you don't know. */
+export type SuggestionKind =
+  | "email"
+  | "username"
+  | "mention"
+  | "nameAndPicture"
+  | "picture"
+  | "name"
+  | "domain"
+  | "company"
+  | "handle"
+  | (string & {});
+
+export interface ContactsListSuggestionsRequest {
+  /** Only suggestions of this kind. */
+  kind?: SuggestionKindInput;
+  /** Related resources to embed next to their ID field, one path per key, at most 4. */
+  expand?: Array<"contacts">;
+  /** Page size, from 1 to 100. Defaults to 50. */
+  limit?: number;
+  /** The previous page's `nextCursor`. Opaque, and valid only with the filters it was issued for. */
+  cursor?: string;
+}
+
+/** Strongest `kind` first, as Possible duplicates orders its sections, then in an order that holds while you page. A page can hold fewer than `limit` suggestions, even none, and still have a `nextCursor`: read until it is `null`. With `expand=contacts`, a page embeds at most 1,000 contacts, ending before the suggestion that would take it past 1,000. While suggestions are rebuilt, one can repeat on a later page or be missed until the next pass, so key them by `id`. */
+export interface SuggestionPage {
+  data: Array<Suggestion>;
+  /** Pass it back as `cursor`, with the same filters, to read the next page. Null on the last page. */
+  nextCursor: string | null;
+}
+
+/** `merge`: merge the contacts into one, with the choices below. `dismiss`: they're not the same person; every match among them is dismissed and not suggested again. */
+export type SuggestionDecisionKind = "merge" | "dismiss" | (string & {});
+
+export interface SuggestionDecisionReplaceItem {
+  /** The contact of `contactIds` to take out of the merge. */
+  contactId: Cuid2;
+  /** The contact that merges in its place: one outside the suggestion, used once. */
+  with: Cuid2;
+}
+
+export interface ContactsDecideSuggestionRequest {
+  /** Makes retries safe: a retry with the same key and body replays an accepted decision and never decides twice. A refused request can be tried again with the same key. Scoped to the team and the body, so the same key with a different body is a new decision. A dismissal is remembered for about 25 hours. */
+  idempotencyKey?: string;
+  /** The suggestion's `id`. */
+  suggestionId: Cuid2;
+  /** Every contact of the suggestion as you read it, in any order. When the suggestion's contacts differ now, or change while the request runs, nothing changes and the request fails with `suggestionChanged`. */
+  contactIds: Array<Cuid2>;
+  decision: SuggestionDecisionKindInput;
+  /** `merge` only. The contact the others merge into: one of `contactIds`, or a `replace` contact's `with`. Defaults to the one Possible duplicates proposes. */
+  keep?: Cuid2;
+  /** `merge` only. Contacts of `contactIds` that stay as they are. Their matches with the merged contacts are dismissed. */
+  leaveOut?: Array<Cuid2>;
+  /** `merge` only. Swaps contacts the way Replace… does in Possible duplicates. */
+  replace?: Array<SuggestionDecisionReplaceItem>;
+}
+
+/** The decision was accepted. A merge lands in the background: follow it with `contact.deleted` and `contact.updated.profiles` (or `contact.updated`, to a webhook subscribed to it), or by reading the contacts. */
+export interface SuggestionDecided {
+  suggestionId: string;
+  decision: SuggestionDecisionKind;
+}
+
+export interface MergeRefusedDetails {
+  /** `contactNotFound`: a contact was merged or deleted meanwhile. `invalidGroup`: the suggestion no longer joins the contacts as it did. Ignore reasons you don't know. */
+  reason: MergeRefusedDetailsReason;
+}
+
+/** `contactNotFound`: a contact was merged or deleted meanwhile. `invalidGroup`: the suggestion no longer joins the contacts as it did. Ignore reasons you don't know. */
+export type MergeRefusedDetailsReason = "contactNotFound" | "invalidGroup" | (string & {});
+
+export interface InvalidChoiceDetails {
+  field: InvalidChoiceDetailsField;
+  message: string;
+}
+
+export type InvalidChoiceDetailsField = "keep" | "leaveOut" | "replace" | (string & {});
+
+export interface CannotMergeDetails {
+  /** `tooFew`: fewer than two contacts are left to merge. `tooMany`: more contacts than one merge takes. `split`: the contacts left aren't all joined by the suggestion. `tooManyApart`: leaving these contacts out dismisses more matches than one merge takes. `weaker`, `capped`, `unmatched`: the suggestion can't merge as it stands. Ignore reasons you don't know. */
+  reason: CannotMergeDetailsReason;
+}
+
+/** `tooFew`: fewer than two contacts are left to merge. `tooMany`: more contacts than one merge takes. `split`: the contacts left aren't all joined by the suggestion. `tooManyApart`: leaving these contacts out dismisses more matches than one merge takes. `weaker`, `capped`, `unmatched`: the suggestion can't merge as it stands. Ignore reasons you don't know. */
+export type CannotMergeDetailsReason =
+  | "capped"
+  | "tooMany"
+  | "tooFew"
+  | "split"
+  | "weaker"
+  | "tooManyApart"
+  | "unmatched"
+  | (string & {});
+
+export type ContactsGetRequestExpandItem = "status" | "tags" | "assignee" | "suggestions";
 
 export interface ContactsGetRequest {
   contactId: Cuid2;
   /** Related resources to embed next to their ID field, one path per key, at most 4. */
   expand?: Array<ContactsGetRequestExpandItem>;
+}
+
+/** Numbers to add and remove. Adding one the contact already has changes nothing, and a number both added and removed stays; only numbers team members added can be removed. A request fails when it would grow the contact past 20 numbers members added, counting those a profile also publishes; a merge can leave more, and removals ignore the cap (up to 100 a request). */
+export interface ContactUpdatePhones {
+  add?: Array<string>;
+  remove?: Array<string>;
+}
+
+/** Socials to add and remove. Adding one the contact already has changes nothing, and a social both added and removed stays; only socials team members added can be removed. A new contact, or one whose profile's username changes to the handle, can be merged into this one (Social Match), unless another contact's profile already held the social when it was added. An addition goes last among the socials members added, except one that replaces the single social a request removes, which takes its place. A request fails when it would grow the contact past 20 socials members added, counting those a profile also holds; a merge can leave more, and removals ignore the cap (up to 100 a request). A phone change sends `contact.updated.phoneNumbers` and a social change sends `contact.updated.profiles`, or `contact.updated` to a webhook subscribed to it. */
+export interface ContactUpdateSocials {
+  add?: Array<ContactUpdateSocialsAddItem>;
+  remove?: Array<ContactUpdateSocialsRemoveItem>;
+}
+
+export interface ContactUpdateSocialsAddItem {
+  kind: SocialKind;
+  /** A `@handle`, a bare handle, or a link to the profile. */
+  handle: string;
+}
+
+export interface ContactUpdateSocialsRemoveItem {
+  kind: SocialKind;
+  /** A `@handle`, a bare handle, or a link to the profile. */
+  handle: string;
 }
 
 export interface ContactsUpdateRequest {
@@ -601,6 +750,143 @@ export interface ContactsUpdateRequest {
   valuation?: number | null;
   /** The default assignee of this contact's threads that have none of their own. */
   assigneeId?: Cuid2 | null;
+  /** Numbers to add and remove. Adding one the contact already has changes nothing, and a number both added and removed stays; only numbers team members added can be removed. A request fails when it would grow the contact past 20 numbers members added, counting those a profile also publishes; a merge can leave more, and removals ignore the cap (up to 100 a request). */
+  phones?: ContactUpdatePhones;
+  /** Socials to add and remove. Adding one the contact already has changes nothing, and a social both added and removed stays; only socials team members added can be removed. A new contact, or one whose profile's username changes to the handle, can be merged into this one (Social Match), unless another contact's profile already held the social when it was added. An addition goes last among the socials members added, except one that replaces the single social a request removes, which takes its place. A request fails when it would grow the contact past 20 socials members added, counting those a profile also holds; a merge can leave more, and removals ignore the cap (up to 100 a request). A phone change sends `contact.updated.phoneNumbers` and a social change sends `contact.updated.profiles`, or `contact.updated` to a webhook subscribed to it. */
+  socials?: ContactUpdateSocials;
+}
+
+export interface ContactsMergeRequest {
+  /** The contact that's kept. `contactIds` merge into it. */
+  contactId: Cuid2;
+  /** Makes retries safe: a retry with the same key and body replays an accepted merge and never merges twice. A refused attempt can be tried again with the same key. Scoped to the team and the body. */
+  idempotencyKey?: string;
+  /** The contacts to merge into the kept one, each once, at most 9, in order. Where the kept contact has no status, assignee, valuation or single-valued custom attribute, it takes the first of theirs that has one. Their notes are appended to its notes in this order. Their tags, multi-valued custom attributes, profiles and phone numbers all move to it. */
+  contactIds: Array<Cuid2>;
+}
+
+/** The merge was accepted. It lands in the background: follow it with `contact.deleted` and `contact.updated.*` (or `contact.updated`), or by reading the contact. */
+export interface MergeAccepted {
+  /** The contact the others merge into. */
+  contactId: string;
+  /** The contacts merging into it. */
+  contactIds: Array<string>;
+}
+
+export interface ContactsLinkProfileRequest {
+  contactId: Cuid2;
+  /** A profile's `id`, such as one on another contact's `profiles` or a message's `profileId`. Leave out `platform` and `username` with it. */
+  profileId?: Cuid2;
+  /** The platform `username` is on. Set with `username`, and leave out `profileId`. */
+  platform?: Platform;
+  /** The person's username on `platform`, without a display prefix such as `@`. On LinkedIn, what follows `/in/` in their profile URL. On WhatsApp and iMessage, their number in international format, such as `+14155550123`. Looked up live through one of the team's account links on `platform`. */
+  username?: string;
+}
+
+export interface PlanRequiredDetails {
+  feature: string;
+}
+
+export interface ProfileOnAnotherContactDetails {
+  /** The contact holding the profile, to merge with `POST /contacts/{contactId}/merge`. Null when it's a contact the API doesn't show, such as one on a platform your team can't use. */
+  contactId: string | null;
+}
+
+export interface AccountLinkDisconnectedDetails {
+  accountLinkId: string;
+  /** `active` sends and syncs. `paused` is stopped for the reasons in `pauseReasons`, and resumes once none remain. `offline` lost its connection to the platform and must be reconnected in Inboxapp. */
+  status: AccountLinkDisconnectedDetailsStatus;
+}
+
+/** `active` sends and syncs. `paused` is stopped for the reasons in `pauseReasons`, and resumes once none remain. `offline` lost its connection to the platform and must be reconnected in Inboxapp. */
+export type AccountLinkDisconnectedDetailsStatus = "active" | "offline" | "paused" | (string & {});
+
+export interface IntegrationSetupRequiredDetails {
+  accountLinkId: string;
+}
+
+export interface NoAccountLinkDetails {
+  platform: Platform;
+}
+
+export interface CapabilityNotSupportedDetails {
+  capability: CapabilityNotSupportedDetailsCapability;
+}
+
+export type CapabilityNotSupportedDetailsCapability =
+  | "message:send"
+  | "message:edit"
+  | "message:delete:self"
+  | "message:unsend"
+  | "message:react"
+  | "message:reply"
+  | "message:forward"
+  | "message:answer"
+  | "message:poll"
+  | "message:event"
+  | "message:contact"
+  | "message:location"
+  | "message:callback"
+  | "media:image"
+  | "media:video"
+  | "media:gif"
+  | "media:file"
+  | "media:audio"
+  | "media:sticker"
+  | "thread:typing:send"
+  | "thread:typing:receive"
+  | "thread:seen:receive"
+  | "thread:seen:send"
+  | "thread:message-requests"
+  | "thread:delete:remote"
+  | "directory:typeahead"
+  | "thread:archive:observe"
+  | "thread:archive:mutate"
+  | "thread:read:observe"
+  | "thread:read:mutate"
+  | "thread:folders:import"
+  | "profile:follow"
+  | "profile:unfollow"
+  | "profile:connect"
+  | "profile:connect:note"
+  | "profile:resolve:id"
+  | "profile:resolve:username"
+  | (string & {});
+
+export interface ProfileLookupRateLimitedDetails {
+  window: ProfileLookupRateLimitedDetailsWindow;
+  limit: number;
+  resetAt: string;
+}
+
+export type ProfileLookupRateLimitedDetailsWindow = "minute" | "hour" | "day" | (string & {});
+
+/** `window`, `limit` and `resetAt` are present when Inboxapp's own limit on calls to the platform as this account link was reached, rather than the platform's. */
+export interface PlatformRateLimitedDetails {
+  retryAfterSeconds: number | null;
+  window?: PlatformRateLimitedDetailsWindow;
+  limit?: number;
+  resetAt?: string;
+}
+
+export type PlatformRateLimitedDetailsWindow = "minute" | "hour" | "day" | (string & {});
+
+export interface PlatformUnavailableDetails {
+  retryAfterSeconds: number | null;
+}
+
+export interface ContactsUnlinkProfileRequest {
+  contactId: Cuid2;
+  profileId: Cuid2;
+  /** Names the new contact, so a retry with the same key answers with the contact the first request made and never unlinks twice. Scoped to the team and the path's contact and profile. */
+  idempotencyKey?: string;
+}
+
+export interface ProfileUnlinked {
+  /** The contact the profile was unlinked from. */
+  contact: Contact;
+  /** The new contact that holds the profile now, with none of `contact`'s CRM state. */
+  unlinked: Contact;
 }
 
 export interface ContactsAddTagRequest {
@@ -722,81 +1008,6 @@ export type PeopleSearchFailureCode =
   | "platformError"
   | "platformUnavailable"
   | (string & {});
-
-export interface PlanRequiredDetails {
-  feature: string;
-}
-
-export interface AccountLinkDisconnectedDetails {
-  accountLinkId: string;
-  /** `active` sends and syncs. `paused` is stopped for the reasons in `pauseReasons`, and resumes once none remain. `offline` lost its connection to the platform and must be reconnected in Inboxapp. */
-  status: AccountLinkDisconnectedDetailsStatus;
-}
-
-/** `active` sends and syncs. `paused` is stopped for the reasons in `pauseReasons`, and resumes once none remain. `offline` lost its connection to the platform and must be reconnected in Inboxapp. */
-export type AccountLinkDisconnectedDetailsStatus = "active" | "offline" | "paused" | (string & {});
-
-export interface IntegrationSetupRequiredDetails {
-  accountLinkId: string;
-}
-
-export interface CapabilityNotSupportedDetails {
-  capability: CapabilityNotSupportedDetailsCapability;
-}
-
-export type CapabilityNotSupportedDetailsCapability =
-  | "message:send"
-  | "message:edit"
-  | "message:delete:self"
-  | "message:unsend"
-  | "message:react"
-  | "message:reply"
-  | "message:forward"
-  | "message:answer"
-  | "message:poll"
-  | "message:event"
-  | "message:contact"
-  | "message:location"
-  | "message:callback"
-  | "media:image"
-  | "media:video"
-  | "media:gif"
-  | "media:file"
-  | "media:audio"
-  | "media:sticker"
-  | "thread:typing:send"
-  | "thread:typing:receive"
-  | "thread:seen:receive"
-  | "thread:seen:send"
-  | "thread:message-requests"
-  | "thread:delete:remote"
-  | "directory:typeahead"
-  | "thread:archive:observe"
-  | "thread:archive:mutate"
-  | "thread:read:observe"
-  | "thread:read:mutate"
-  | "thread:folders:import"
-  | "profile:follow"
-  | "profile:unfollow"
-  | "profile:connect"
-  | "profile:connect:note"
-  | "profile:resolve:id"
-  | "profile:resolve:username"
-  | (string & {});
-
-/** `window`, `limit` and `resetAt` are present when Inboxapp's own limit on calls to the platform as this account link was reached, rather than the platform's. */
-export interface PlatformRateLimitedDetails {
-  retryAfterSeconds: number | null;
-  window?: PlatformRateLimitedDetailsWindow;
-  limit?: number;
-  resetAt?: string;
-}
-
-export type PlatformRateLimitedDetailsWindow = "minute" | "hour" | "day" | (string & {});
-
-export interface PlatformUnavailableDetails {
-  retryAfterSeconds: number | null;
-}
 
 /** Defaults to `inbox`, threads that are neither archived nor requests, leaving out conversations a platform keeps outside the inbox, such as chats with bots. `noReply` is `inbox` with `awaitingReply=true`. `requests` holds unarchived threads where `isRequest` is true. `archived` includes requests. `all` spans every thread, including chats kept out of the inbox. Every other filter narrows the folder, except `includeArchived`. Each folder is also a view: `inbox`, `awaitingReply` for `noReply`, `requests`, `archived` and `all`. */
 export type ThreadsListRequestFolder = "inbox" | "noReply" | "requests" | "archived" | "all";
@@ -1888,7 +2099,17 @@ export interface SendRichLocation {
 }
 
 /** How a first message opens its conversation, such as `inmail` or `salesNavigator` on LinkedIn. Sent that way or refused, never another way: a route the platform doesn't have fails with `contentRejected`, and one this account link can't take to the recipient now fails with `recipientUnavailable`. Without it the message takes the platform's preferred route. Refused on a conversation that already exists. Needs the Advanced API add-on. */
-export type SendRequestRoute = "inmail" | "sponsored" | "offer" | "sms" | "bot" | "salesNavigator";
+export type SendRequestRoute =
+  | "inmail"
+  | "sponsored"
+  | "offer"
+  | "sms"
+  | "bot"
+  | "salesNavigator"
+  | "promotions"
+  | "social"
+  | "updates"
+  | "forums";
 
 export interface MessagesSendRequest {
   /** Makes retries safe: a replay with the same key and body returns the original message. Scoped to the team. */
@@ -2174,7 +2395,18 @@ export type EventsListRequestTypeItem =
   | "connectionRequest.sent"
   | "connectionRequest.accepted"
   | "connectionRequest.withdrawn"
-  | "follower.created";
+  | "follower.created"
+  | "contact.created"
+  | "contact.deleted"
+  | "contact.updated"
+  | "contact.updated.status"
+  | "contact.updated.tags"
+  | "contact.updated.phoneNumbers"
+  | "contact.updated.profiles"
+  | "contact.updated.assignee"
+  | "contact.updated.valuation"
+  | "contact.updated.notes"
+  | "contact.updated.suggestions";
 
 export interface EventsListRequest {
   /** Exclusive. A webhook's `seq` resumes right after it. Omit to start at the oldest retained event. */
@@ -2229,7 +2461,18 @@ export type EventPageDataItem =
   | ConnectionRequestSentEvent
   | ConnectionRequestAcceptedEvent
   | ConnectionRequestWithdrawnEvent
-  | FollowerCreatedEvent;
+  | FollowerCreatedEvent
+  | ContactCreatedEvent
+  | ContactDeletedEvent
+  | ContactUpdatedEvent
+  | ContactUpdatedStatusEvent
+  | ContactUpdatedTagsEvent
+  | ContactUpdatedPhoneNumbersEvent
+  | ContactUpdatedProfilesEvent
+  | ContactUpdatedAssigneeEvent
+  | ContactUpdatedValuationEvent
+  | ContactUpdatedNotesEvent
+  | ContactUpdatedSuggestionsEvent;
 
 export interface ThreadCreatedEvent {
   id: string;
@@ -3005,6 +3248,231 @@ export interface FollowerCreatedEventDataProfile {
   avatarUrl: string | null;
 }
 
+export interface ContactCreatedEvent {
+  id: string;
+  seq: number;
+  type: "contact.created";
+  apiVersion: "2";
+  createdAt: string;
+  object: ContactCreatedEventObject;
+  data: unknown;
+}
+
+export interface ContactCreatedEventObject {
+  type: "contact";
+  id: string;
+  /** The object's path under the API; 404 once it's deleted. */
+  url: string;
+}
+
+export interface ContactDeletedEvent {
+  id: string;
+  seq: number;
+  type: "contact.deleted";
+  apiVersion: "2";
+  createdAt: string;
+  object: ContactDeletedEventObject;
+  data: ContactDeletedEventData;
+}
+
+export interface ContactDeletedEventObject {
+  type: "contact";
+  id: string;
+  /** The object's path under the API; 404 once it's deleted. */
+  url: string;
+}
+
+export interface ContactDeletedEventData {
+  mergedInto: string | null;
+}
+
+export interface ContactUpdatedEvent {
+  id: string;
+  seq: number;
+  type: "contact.updated";
+  apiVersion: "2";
+  createdAt: string;
+  object: ContactUpdatedEventObject;
+  data: unknown;
+}
+
+export interface ContactUpdatedEventObject {
+  type: "contact";
+  id: string;
+  /** The object's path under the API; 404 once it's deleted. */
+  url: string;
+}
+
+export interface ContactUpdatedStatusEvent {
+  id: string;
+  seq: number;
+  type: "contact.updated.status";
+  apiVersion: "2";
+  createdAt: string;
+  object: ContactUpdatedStatusEventObject;
+  data: ContactUpdatedStatusEventData;
+}
+
+export interface ContactUpdatedStatusEventObject {
+  type: "contact";
+  id: string;
+  /** The object's path under the API; 404 once it's deleted. */
+  url: string;
+}
+
+export interface ContactUpdatedStatusEventData {
+  statusId: string | null;
+}
+
+export interface ContactUpdatedTagsEvent {
+  id: string;
+  seq: number;
+  type: "contact.updated.tags";
+  apiVersion: "2";
+  createdAt: string;
+  object: ContactUpdatedTagsEventObject;
+  data: ContactUpdatedTagsEventData;
+}
+
+export interface ContactUpdatedTagsEventObject {
+  type: "contact";
+  id: string;
+  /** The object's path under the API; 404 once it's deleted. */
+  url: string;
+}
+
+export interface ContactUpdatedTagsEventData {
+  tagIds: Array<string>;
+}
+
+export interface ContactUpdatedPhoneNumbersEvent {
+  id: string;
+  seq: number;
+  type: "contact.updated.phoneNumbers";
+  apiVersion: "2";
+  createdAt: string;
+  object: ContactUpdatedPhoneNumbersEventObject;
+  data: unknown;
+}
+
+export interface ContactUpdatedPhoneNumbersEventObject {
+  type: "contact";
+  id: string;
+  /** The object's path under the API; 404 once it's deleted. */
+  url: string;
+}
+
+export interface ContactUpdatedProfilesEvent {
+  id: string;
+  seq: number;
+  type: "contact.updated.profiles";
+  apiVersion: "2";
+  createdAt: string;
+  object: ContactUpdatedProfilesEventObject;
+  data: unknown;
+}
+
+export interface ContactUpdatedProfilesEventObject {
+  type: "contact";
+  id: string;
+  /** The object's path under the API; 404 once it's deleted. */
+  url: string;
+}
+
+export interface ContactUpdatedAssigneeEvent {
+  id: string;
+  seq: number;
+  type: "contact.updated.assignee";
+  apiVersion: "2";
+  createdAt: string;
+  object: ContactUpdatedAssigneeEventObject;
+  data: ContactUpdatedAssigneeEventData;
+}
+
+export interface ContactUpdatedAssigneeEventObject {
+  type: "contact";
+  id: string;
+  /** The object's path under the API; 404 once it's deleted. */
+  url: string;
+}
+
+export interface ContactUpdatedAssigneeEventData {
+  assigneeId: string | null;
+}
+
+export interface ContactUpdatedValuationEvent {
+  id: string;
+  seq: number;
+  type: "contact.updated.valuation";
+  apiVersion: "2";
+  createdAt: string;
+  object: ContactUpdatedValuationEventObject;
+  data: ContactUpdatedValuationEventData;
+}
+
+export interface ContactUpdatedValuationEventObject {
+  type: "contact";
+  id: string;
+  /** The object's path under the API; 404 once it's deleted. */
+  url: string;
+}
+
+export interface ContactUpdatedValuationEventData {
+  valuation: ContactUpdatedValuationEventDataValuation | null;
+}
+
+export type ContactUpdatedValuationEventDataValuation =
+  | number
+  | ContactUpdatedValuationEventDataValuationString;
+
+export type ContactUpdatedValuationEventDataValuationString =
+  | "Infinity"
+  | "-Infinity"
+  | "NaN"
+  | (string & {});
+
+export interface ContactUpdatedNotesEvent {
+  id: string;
+  seq: number;
+  type: "contact.updated.notes";
+  apiVersion: "2";
+  createdAt: string;
+  object: ContactUpdatedNotesEventObject;
+  data: ContactUpdatedNotesEventData;
+}
+
+export interface ContactUpdatedNotesEventObject {
+  type: "contact";
+  id: string;
+  /** The object's path under the API; 404 once it's deleted. */
+  url: string;
+}
+
+export interface ContactUpdatedNotesEventData {
+  notes: string | null;
+}
+
+export interface ContactUpdatedSuggestionsEvent {
+  id: string;
+  seq: number;
+  type: "contact.updated.suggestions";
+  apiVersion: "2";
+  createdAt: string;
+  object: ContactUpdatedSuggestionsEventObject;
+  data: ContactUpdatedSuggestionsEventData;
+}
+
+export interface ContactUpdatedSuggestionsEventObject {
+  type: "contact";
+  id: string;
+  /** The object's path under the API; 404 once it's deleted. */
+  url: string;
+}
+
+export interface ContactUpdatedSuggestionsEventData {
+  suggestionId: string;
+}
+
 /** The last sequence number read, including events this page leaves out. Null when nothing was read. Pass it as `afterSeq` to continue. */
 export type EventPageLastSeq = number | EventPageLastSeqString;
 
@@ -3017,3 +3485,18 @@ export interface MessagesSendResponse {
   /** `201` for a new send, `200` for a replay of an `Idempotency-Key`. */
   httpStatus: number;
 }
+
+/** The weakest evidence every member's place in the suggestion depends on, strongest first: `email`, the same email address; `username`, the same username; `mention`, a bio mentions the other's username; `nameAndPicture`, the same name and photo; `picture`, the same photo; `name`, the same name; `domain`, the same website in their bios; `company`, the same company; `handle`, a similar name or username. Ignore kinds you don't know. */
+export type SuggestionKindInput =
+  | "email"
+  | "username"
+  | "mention"
+  | "nameAndPicture"
+  | "picture"
+  | "name"
+  | "domain"
+  | "company"
+  | "handle";
+
+/** `merge`: merge the contacts into one, with the choices below. `dismiss`: they're not the same person; every match among them is dismissed and not suggested again. */
+export type SuggestionDecisionKindInput = "merge" | "dismiss";

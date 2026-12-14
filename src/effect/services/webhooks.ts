@@ -43,6 +43,17 @@ export const byType = {
   "connectionRequest.accepted": Model.ConnectionRequestAcceptedEvent,
   "connectionRequest.withdrawn": Model.ConnectionRequestWithdrawnEvent,
   "follower.created": Model.FollowerCreatedEvent,
+  "contact.created": Model.ContactCreatedEvent,
+  "contact.deleted": Model.ContactDeletedEvent,
+  "contact.updated": Model.ContactUpdatedEvent,
+  "contact.updated.status": Model.ContactUpdatedStatusEvent,
+  "contact.updated.tags": Model.ContactUpdatedTagsEvent,
+  "contact.updated.phoneNumbers": Model.ContactUpdatedPhoneNumbersEvent,
+  "contact.updated.profiles": Model.ContactUpdatedProfilesEvent,
+  "contact.updated.assignee": Model.ContactUpdatedAssigneeEvent,
+  "contact.updated.valuation": Model.ContactUpdatedValuationEvent,
+  "contact.updated.notes": Model.ContactUpdatedNotesEvent,
+  "contact.updated.suggestions": Model.ContactUpdatedSuggestionsEvent,
 } as const;
 
 export type WebhookEvent = Plain.WebhookEvent;
@@ -84,4 +95,15 @@ export const WebhookEvent = /*@__PURE__*/ S.Union([
   Model.ConnectionRequestAcceptedEvent,
   Model.ConnectionRequestWithdrawnEvent,
   Model.FollowerCreatedEvent,
+  Model.ContactCreatedEvent,
+  Model.ContactDeletedEvent,
+  Model.ContactUpdatedEvent,
+  Model.ContactUpdatedStatusEvent,
+  Model.ContactUpdatedTagsEvent,
+  Model.ContactUpdatedPhoneNumbersEvent,
+  Model.ContactUpdatedProfilesEvent,
+  Model.ContactUpdatedAssigneeEvent,
+  Model.ContactUpdatedValuationEvent,
+  Model.ContactUpdatedNotesEvent,
+  Model.ContactUpdatedSuggestionsEvent,
 ]) as any as S.Schema<Plain.WebhookEvent>;

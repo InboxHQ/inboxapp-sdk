@@ -151,20 +151,29 @@ function emitSchemas(sdk: Sdk): string {
 }
 
 const CATEGORY_BY_STATUS: Record<number, string> = {
-  400: "withBadRequestError",
-  401: "withAuthError",
-  402: "withQuotaError",
-  403: "withAuthError",
-  404: "withNotFoundError",
-  409: "withConflictError",
-  422: "withBadRequestError",
-  429: "withThrottlingError",
+  400: "BadRequestError",
+  401: "AuthError",
+  402: "QuotaError",
+  403: "AuthError",
+  404: "NotFoundError",
+  409: "ConflictError",
+  422: "BadRequestError",
+  429: "ThrottlingError",
 };
 
 function errorPipes(error: ErrorView): string[] {
-  const category =
-    CATEGORY_BY_STATUS[error.status] ?? (error.status >= 500 ? "withServerError" : "");
-  const pipes = category ? [`Category.${category}`] : [];
+  const pipes: string[] = [];
+  const categories = error.statuses.map(
+    (status) => CATEGORY_BY_STATUS[status] ?? (status >= 500 ? "ServerError" : undefined),
+  );
+  if (error.statuses.length === 1) {
+    if (categories[0]) pipes.push(`Category.with${categories[0]}`);
+  } else {
+    const entries = error.statuses.flatMap((status, i) =>
+      categories[i] ? [`${status}: Category.${categories[i]}`] : [],
+    );
+    pipes.push(`Category.withCategoryByStatus({ ${entries.join(", ")} })`);
+  }
   if (error.retryable === "throttling") pipes.push("Category.withRetryable({ throttling: true })");
   if (error.retryable === "transient") pipes.push("Category.withRetryable()");
   return pipes;
@@ -174,14 +183,15 @@ function emitErrors(sdk: Sdk): string {
   const classes = sdk.errors.map((error) => {
     const fields = [
       `code: Schema.Literal(${JSON.stringify(error.code)}),`,
+      ...(error.statuses.length > 1 ? ["status: Schema.Number,"] : []),
       "message: Schema.String,",
-      `details: Details<${memberType(sdk.model, error.details, types)}>(),`,
+      `details: Details<${error.details.map((detail) => memberType(sdk.model, detail, types)).join(" | ")}>(),`,
       "requestId: Schema.String,",
       ...(error.retryable ? ["retryAfter: Schema.optional(DurationSchema),"] : []),
     ];
     const pipes = errorPipes(error);
     return [
-      `/** \`${error.status} ${error.code}\` */`,
+      `/** \`${error.statuses.join("/")} ${error.code}\` */`,
       `export class ${error.name} extends ${PURE} T.applyErrorMatchers(`,
       `  ${PURE} Schema.TaggedError<${error.name}>()(${JSON.stringify(error.name)}, {`,
       ...fields.map((field) => `    ${field}`),
@@ -191,7 +201,7 @@ function emitErrors(sdk: Sdk): string {
       "",
     ].join("\n");
   });
-  const common = sdk.commonErrors.map(shapeName);
+  const common = sdk.commonErrors;
 
   return [
     BANNER,
@@ -270,7 +280,7 @@ function emitOperation(model: Model, operation: OperationView): string {
   const constant = RESERVED.has(operation.method) ? `${operation.method}_` : operation.method;
   const request = shapeName(operation.input);
   const http = `.pipe(T.Http(${JSON.stringify(operation.http)}))`;
-  const errors = operation.errors.map((id) => `E.${shapeName(id)}`);
+  const errors = operation.errors.map((name) => `E.${name}`);
 
   const input = types(request);
   const output = outputType(model, operation, types);

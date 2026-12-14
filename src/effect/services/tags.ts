@@ -33,7 +33,7 @@ export const CreateRequest = /*@__PURE__*/ S.suspend(() =>
   }).pipe(T.Http({ method: "POST", uri: "/tags", code: 201 })),
 ).annotate({ identifier: "TagsCreateRequest" }) as any as S.Schema<M.TagsCreateRequest>;
 
-export type CreateError = E.WorkspaceLocked | E.NameTaken | E.TagLimitReached | InboxappOpError;
+export type CreateError = E.NameTaken | E.TagLimitReached | InboxappOpError;
 /** Create tag */
 export const create: API.OperationMethod<
   M.TagsCreateRequest,
@@ -44,7 +44,7 @@ export const create: API.OperationMethod<
   id: "tags.create",
   input: CreateRequest,
   output: Model.Tag,
-  errors: [E.WorkspaceLocked, E.NameTaken, E.TagLimitReached],
+  errors: [E.NameTaken, E.TagLimitReached],
   protocol: InboxappProtocol,
   retry: Retry.Retry,
 }));
@@ -77,7 +77,7 @@ export const UpdateRequest = /*@__PURE__*/ S.suspend(() =>
   }).pipe(T.Http({ method: "PATCH", uri: "/tags/{tagRef}", code: 200 })),
 ).annotate({ identifier: "TagsUpdateRequest" }) as any as S.Schema<M.TagsUpdateRequest>;
 
-export type UpdateError = E.WorkspaceLocked | E.TagNotFound | E.NameTaken | InboxappOpError;
+export type UpdateError = E.TagNotFound | E.NameTaken | InboxappOpError;
 /** Update tag */
 export const update: API.OperationMethod<
   M.TagsUpdateRequest,
@@ -88,7 +88,7 @@ export const update: API.OperationMethod<
   id: "tags.update",
   input: UpdateRequest,
   output: Model.Tag,
-  errors: [E.WorkspaceLocked, E.TagNotFound, E.NameTaken],
+  errors: [E.TagNotFound, E.NameTaken],
   protocol: InboxappProtocol,
   retry: Retry.Retry,
 }));
@@ -100,7 +100,7 @@ export const DeleteRequest = /*@__PURE__*/ S.suspend(() =>
   }).pipe(T.Http({ method: "DELETE", uri: "/tags/{tagRef}", code: 204 })),
 ).annotate({ identifier: "TagsDeleteRequest" }) as any as S.Schema<M.TagsDeleteRequest>;
 
-export type DeleteError = E.WorkspaceLocked | E.TagNotFound | InboxappOpError;
+export type DeleteError = E.TagNotFound | InboxappOpError;
 /**
  * Delete tag
  *
@@ -110,7 +110,7 @@ const delete_: API.OperationMethod<M.TagsDeleteRequest, void, DeleteError, Inbox
   /*@__PURE__*/ API.make(() => ({
     id: "tags.delete",
     input: DeleteRequest,
-    errors: [E.WorkspaceLocked, E.TagNotFound],
+    errors: [E.TagNotFound],
     protocol: InboxappProtocol,
     retry: Retry.Retry,
   }));

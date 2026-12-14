@@ -41,6 +41,17 @@ export interface WebhookEvents {
   "connectionRequest.accepted": T.ConnectionRequestAcceptedEvent;
   "connectionRequest.withdrawn": T.ConnectionRequestWithdrawnEvent;
   "follower.created": T.FollowerCreatedEvent;
+  "contact.created": T.ContactCreatedEvent;
+  "contact.deleted": T.ContactDeletedEvent;
+  "contact.updated": T.ContactUpdatedEvent;
+  "contact.updated.status": T.ContactUpdatedStatusEvent;
+  "contact.updated.tags": T.ContactUpdatedTagsEvent;
+  "contact.updated.phoneNumbers": T.ContactUpdatedPhoneNumbersEvent;
+  "contact.updated.profiles": T.ContactUpdatedProfilesEvent;
+  "contact.updated.assignee": T.ContactUpdatedAssigneeEvent;
+  "contact.updated.valuation": T.ContactUpdatedValuationEvent;
+  "contact.updated.notes": T.ContactUpdatedNotesEvent;
+  "contact.updated.suggestions": T.ContactUpdatedSuggestionsEvent;
 }
 
 export type WebhookEventType = keyof WebhookEvents;
@@ -85,4 +96,15 @@ export const webhookEventTypes = [
   "connectionRequest.accepted",
   "connectionRequest.withdrawn",
   "follower.created",
+  "contact.created",
+  "contact.deleted",
+  "contact.updated",
+  "contact.updated.status",
+  "contact.updated.tags",
+  "contact.updated.phoneNumbers",
+  "contact.updated.profiles",
+  "contact.updated.assignee",
+  "contact.updated.valuation",
+  "contact.updated.notes",
+  "contact.updated.suggestions",
 ] as const satisfies ReadonlyArray<WebhookEventType>;

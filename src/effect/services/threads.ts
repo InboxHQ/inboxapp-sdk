@@ -196,11 +196,7 @@ export const UpdateRequest = /*@__PURE__*/ S.suspend(() =>
   }).pipe(T.Http({ method: "PATCH", uri: "/threads/{threadId}", code: 200 })),
 ).annotate({ identifier: "ThreadsUpdateRequest" }) as any as S.Schema<M.ThreadsUpdateRequest>;
 
-export type UpdateError =
-  | E.PlatformNotAvailable
-  | E.WorkspaceLocked
-  | E.ThreadNotFound
-  | InboxappOpError;
+export type UpdateError = E.PlatformNotAvailable | E.ThreadNotFound | InboxappOpError;
 /** Update thread */
 export const update: API.OperationMethod<
   M.ThreadsUpdateRequest,
@@ -211,7 +207,7 @@ export const update: API.OperationMethod<
   id: "threads.update",
   input: UpdateRequest,
   output: Model.Thread,
-  errors: [E.PlatformNotAvailable, E.WorkspaceLocked, E.ThreadNotFound],
+  errors: [E.PlatformNotAvailable, E.ThreadNotFound],
   protocol: InboxappProtocol,
   retry: Retry.Retry,
 }));
@@ -225,7 +221,6 @@ export const DeleteRequest = /*@__PURE__*/ S.suspend(() =>
 
 export type DeleteError =
   | E.PlatformNotAvailable
-  | E.WorkspaceLocked
   | E.ThreadNotFound
   | E.AccountLinkDisconnected
   | E.IntegrationSetupRequired
@@ -250,7 +245,6 @@ const delete_: API.OperationMethod<
   output: Model.ThreadDeletion,
   errors: [
     E.PlatformNotAvailable,
-    E.WorkspaceLocked,
     E.ThreadNotFound,
     E.AccountLinkDisconnected,
     E.IntegrationSetupRequired,
@@ -273,7 +267,6 @@ export const TypingRequest = /*@__PURE__*/ S.suspend(() =>
 
 export type TypingError =
   | E.PlatformNotAvailable
-  | E.WorkspaceLocked
   | E.ThreadNotFound
   | E.CapabilityNotSupported
   | InboxappOpError;
@@ -291,7 +284,7 @@ export const typing: API.OperationMethod<
   id: "threads.typing",
   input: TypingRequest,
   output: Model.TypingSignal,
-  errors: [E.PlatformNotAvailable, E.WorkspaceLocked, E.ThreadNotFound, E.CapabilityNotSupported],
+  errors: [E.PlatformNotAvailable, E.ThreadNotFound, E.CapabilityNotSupported],
   protocol: InboxappProtocol,
   retry: Retry.Retry,
 }));

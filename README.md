@@ -57,7 +57,7 @@ Every method takes a second argument for one call: `{ signal, headers, maxRetrie
 
 ## Errors
 
-The API answers every failure with `{ code, message, details, requestId }`. The SDK throws one class per `code`, all extending `ApiError`.
+The SDK exposes API failures as `{ code, message, details, requestId }`, with `null` for missing details. The SDK throws one class per `code`, all extending `ApiError`.
 
 ```ts
 import { isApiError, RateLimited } from "@inboxapp/sdk";
@@ -115,6 +115,43 @@ for await (const event of inbox.events.list.items({ afterSeq: lastSeenSeq })) {
 }
 ```
 
+## Contacts and merge suggestions
+
+Use `expand: ["suggestions"]` on `contacts.get` or `contacts.list` to see a contact's possible duplicates. To review suggestions across the team, request the contacts alongside each suggestion.
+
+```ts
+for await (const suggestion of inbox.contacts.listSuggestions.items({
+  kind: "email",
+  expand: ["contacts"],
+})) {
+  console.log(suggestion.id, suggestion.contactIds, suggestion.contacts);
+}
+```
+
+A suggestion keeps its ID as contacts join or leave. After review, send the full list of IDs you reviewed, including any you want to leave out. If you get `suggestionChanged`, read and review the suggestion again.
+
+```ts
+await inbox.contacts.decideSuggestion({
+  suggestionId: reviewed.id,
+  contactIds: reviewed.contactIds,
+  decision: "merge",
+  keep: contactIdToKeep,
+  idempotencyKey: reviewId,
+});
+```
+
+**The API can't undo a merge or dismissal.** A merge runs in the background after acceptance. Use `decision: "dismiss"` without merge options to stop suggesting those matches. To merge known duplicates directly, pass the contact to keep as `contactId` and the others as `contactIds` to `contacts.merge`.
+
+Use `contacts.linkProfile` with a `profileId` or a `platform` and `username` pair. `contacts.unlinkProfile` moves the profile to a new contact and returns both contacts. To edit phone numbers and social handles, pass `add` or `remove` lists to `contacts.update`.
+
+```ts
+await inbox.contacts.update({
+  contactId,
+  phones: { add: ["+14155550123"] },
+  socials: { add: [{ kind: "github", handle: "jane" }] },
+});
+```
+
 ## Sending safely
 
 `POST /messages` takes an `Idempotency-Key`. Pass it as `idempotencyKey`:
@@ -136,12 +173,12 @@ The API returns the same body for both, so the SDK adds `httpStatus` to the resu
 The client retries up to `maxRetries` times, with backoff:
 
 - `429` responses, always. A rate-limited request was not processed.
-- `500`, `502 platformError`, `503`, `409 sendInProgress` and network failures, but only when repeating the request is harmless. That means `GET`, `PUT` and `DELETE` requests, and sends that carry an `idempotencyKey`.
+- `500`, `502 platformError`, `503`, `409 sendInProgress` and network failures, but only when repeating the request is harmless. This includes `GET`, `PUT` and most `DELETE` requests. `messages.send`, `contacts.decideSuggestion`, `contacts.merge` and `contacts.unlinkProfile` require an `idempotencyKey` for these retries.
 - `sendUnconfirmed`, never. The platform may have delivered the message.
 
 It waits for `Retry-After` or `details.retryAfterSeconds` when the API gives one. If that wait is longer than a minute, it throws the error instead.
 
-A send without an `idempotencyKey` is not retried after a server error or a network failure, because it could send twice.
+Reuse the same key and input when retrying a call. Unlinking a profile uses `DELETE` and creates a contact. The key lets a retry return the contact created by the first request.
 
 ## Open values
 
@@ -178,6 +215,8 @@ if (isEvent(event, "message.received")) {
 ```
 
 `constructEvent` throws `WebhookSignatureError` when the signature does not match or its timestamp is more than 5 minutes off. Change that with `{ tolerance: seconds }`. `verifySignature` does the check without parsing. Both use Web Crypto.
+
+For a merge, `contact.deleted` gives the surviving contact ID in `event.data.mergedInto`. Subscribe to `contact.updated.suggestions` to get `event.data.suggestionId` when a contact joins a suggestion. A webhook subscribed to `contact.updated` receives that event in place of field-specific updates, even if it subscribes to both.
 
 ## Effect client
 
@@ -223,7 +262,7 @@ An operation needs two services, an `HttpClient` and `Credentials`.
 - `Inboxapp.CredentialsFromEnv` reads `INBOX_API_TOKEN`, and `INBOX_API_BASE_URL` if set.
 - `Inboxapp.fromToken({ token: Redacted.make("..."), baseUrl })` takes them directly.
 
-Each error code is a `Schema.TaggedError` whose `_tag` is the code in PascalCase, so `threadNotFound` is `Inboxapp.ThreadNotFound`. An operation's error type lists the codes the spec documents for it, plus the four any operation can return. A code the SDK does not know fails with `UnknownInboxappError`. `Inboxapp.Category.catchCategory(Inboxapp.Category.NotFoundError, ...)` handles a whole family at once.
+Each error code is a `Schema.TaggedError` whose `_tag` is the code in PascalCase, so `threadNotFound` is `Inboxapp.ThreadNotFound`. An operation's error type lists the codes the spec documents for it, plus the errors shared by all operations. A code the SDK does not know fails with `UnknownInboxappError`. `Inboxapp.Category.catchCategory(Inboxapp.Category.NotFoundError, ...)` handles a whole family at once.
 
 Paginated operations have `.pages(input)` and `.items(input)`, which return Streams.
 

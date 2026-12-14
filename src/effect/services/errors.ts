@@ -30,6 +30,18 @@ export class Unauthorized
     [{ code: "unauthorized" }],
   ) {}
 
+/** `403 workspaceLocked` */
+export class WorkspaceLocked
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ Schema.TaggedError<WorkspaceLocked>()("WorkspaceLocked", {
+      code: Schema.Literal("workspaceLocked"),
+      message: Schema.String,
+      details: Details<null>(),
+      requestId: Schema.String,
+    }).pipe(Category.withAuthError),
+    [{ code: "workspaceLocked" }],
+  ) {}
+
 /** `429 rateLimited` */
 export class RateLimited
   extends /*@__PURE__*/ T.applyErrorMatchers(
@@ -104,6 +116,31 @@ export class AccountLinkNotFound
     [{ code: "accountLinkNotFound" }],
   ) {}
 
+/** `503 searchUnavailable` */
+export class SearchUnavailable
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ Schema.TaggedError<SearchUnavailable>()("SearchUnavailable", {
+      code: Schema.Literal("searchUnavailable"),
+      message: Schema.String,
+      details: Details<null>(),
+      requestId: Schema.String,
+      retryAfter: Schema.optional(DurationSchema),
+    }).pipe(Category.withServerError, Category.withRetryable()),
+    [{ code: "searchUnavailable" }],
+  ) {}
+
+/** `404 suggestionNotFound` */
+export class SuggestionNotFound
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ Schema.TaggedError<SuggestionNotFound>()("SuggestionNotFound", {
+      code: Schema.Literal("suggestionNotFound"),
+      message: Schema.String,
+      details: Details<null>(),
+      requestId: Schema.String,
+    }).pipe(Category.withNotFoundError),
+    [{ code: "suggestionNotFound" }],
+  ) {}
+
 /** `404 contactNotFound` */
 export class ContactNotFound
   extends /*@__PURE__*/ T.applyErrorMatchers(
@@ -116,28 +153,67 @@ export class ContactNotFound
     [{ code: "contactNotFound" }],
   ) {}
 
-/** `403 workspaceLocked` */
-export class WorkspaceLocked
+/** `409 suggestionChanged` */
+export class SuggestionChanged
   extends /*@__PURE__*/ T.applyErrorMatchers(
-    /*@__PURE__*/ Schema.TaggedError<WorkspaceLocked>()("WorkspaceLocked", {
-      code: Schema.Literal("workspaceLocked"),
+    /*@__PURE__*/ Schema.TaggedError<SuggestionChanged>()("SuggestionChanged", {
+      code: Schema.Literal("suggestionChanged"),
       message: Schema.String,
       details: Details<null>(),
       requestId: Schema.String,
-    }).pipe(Category.withAuthError),
-    [{ code: "workspaceLocked" }],
+    }).pipe(Category.withConflictError),
+    [{ code: "suggestionChanged" }],
   ) {}
 
-/** `404 tagNotFound` */
-export class TagNotFound
+/** `409 mergeBusy` */
+export class MergeBusy
   extends /*@__PURE__*/ T.applyErrorMatchers(
-    /*@__PURE__*/ Schema.TaggedError<TagNotFound>()("TagNotFound", {
-      code: Schema.Literal("tagNotFound"),
+    /*@__PURE__*/ Schema.TaggedError<MergeBusy>()("MergeBusy", {
+      code: Schema.Literal("mergeBusy"),
       message: Schema.String,
       details: Details<null>(),
       requestId: Schema.String,
-    }).pipe(Category.withNotFoundError),
-    [{ code: "tagNotFound" }],
+    }).pipe(Category.withConflictError),
+    [{ code: "mergeBusy" }],
+  ) {}
+
+/** `409/422 cannotMerge` */
+export class CannotMerge
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ Schema.TaggedError<CannotMerge>()("CannotMerge", {
+      code: Schema.Literal("cannotMerge"),
+      status: Schema.Number,
+      message: Schema.String,
+      details: Details<M.MergeRefusedDetails | M.CannotMergeDetails>(),
+      requestId: Schema.String,
+    }).pipe(
+      Category.withCategoryByStatus({ 409: Category.ConflictError, 422: Category.BadRequestError }),
+    ),
+    [{ code: "cannotMerge" }],
+  ) {}
+
+/** `422 invalidChoice` */
+export class InvalidChoice
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ Schema.TaggedError<InvalidChoice>()("InvalidChoice", {
+      code: Schema.Literal("invalidChoice"),
+      message: Schema.String,
+      details: Details<M.InvalidChoiceDetails>(),
+      requestId: Schema.String,
+    }).pipe(Category.withBadRequestError),
+    [{ code: "invalidChoice" }],
+  ) {}
+
+/** `422 sameContact` */
+export class SameContact
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ Schema.TaggedError<SameContact>()("SameContact", {
+      code: Schema.Literal("sameContact"),
+      message: Schema.String,
+      details: Details<null>(),
+      requestId: Schema.String,
+    }).pipe(Category.withBadRequestError),
+    [{ code: "sameContact" }],
   ) {}
 
 /** `403 planRequired` */
@@ -150,6 +226,30 @@ export class PlanRequired
       requestId: Schema.String,
     }).pipe(Category.withAuthError),
     [{ code: "planRequired" }],
+  ) {}
+
+/** `404 profileNotFound` */
+export class ProfileNotFound
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ Schema.TaggedError<ProfileNotFound>()("ProfileNotFound", {
+      code: Schema.Literal("profileNotFound"),
+      message: Schema.String,
+      details: Details<null>(),
+      requestId: Schema.String,
+    }).pipe(Category.withNotFoundError),
+    [{ code: "profileNotFound" }],
+  ) {}
+
+/** `409 profileOnAnotherContact` */
+export class ProfileOnAnotherContact
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ Schema.TaggedError<ProfileOnAnotherContact>()("ProfileOnAnotherContact", {
+      code: Schema.Literal("profileOnAnotherContact"),
+      message: Schema.String,
+      details: Details<M.ProfileOnAnotherContactDetails>(),
+      requestId: Schema.String,
+    }).pipe(Category.withConflictError),
+    [{ code: "profileOnAnotherContact" }],
   ) {}
 
 /** `409 accountLinkDisconnected` */
@@ -176,6 +276,18 @@ export class IntegrationSetupRequired
     [{ code: "integrationSetupRequired" }],
   ) {}
 
+/** `422 noAccountLink` */
+export class NoAccountLink
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ Schema.TaggedError<NoAccountLink>()("NoAccountLink", {
+      code: Schema.Literal("noAccountLink"),
+      message: Schema.String,
+      details: Details<M.NoAccountLinkDetails>(),
+      requestId: Schema.String,
+    }).pipe(Category.withBadRequestError),
+    [{ code: "noAccountLink" }],
+  ) {}
+
 /** `422 capabilityNotSupported` */
 export class CapabilityNotSupported
   extends /*@__PURE__*/ T.applyErrorMatchers(
@@ -186,6 +298,19 @@ export class CapabilityNotSupported
       requestId: Schema.String,
     }).pipe(Category.withBadRequestError),
     [{ code: "capabilityNotSupported" }],
+  ) {}
+
+/** `429 profileLookupRateLimited` */
+export class ProfileLookupRateLimited
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ Schema.TaggedError<ProfileLookupRateLimited>()("ProfileLookupRateLimited", {
+      code: Schema.Literal("profileLookupRateLimited"),
+      message: Schema.String,
+      details: Details<M.ProfileLookupRateLimitedDetails>(),
+      requestId: Schema.String,
+      retryAfter: Schema.optional(DurationSchema),
+    }).pipe(Category.withThrottlingError, Category.withRetryable({ throttling: true })),
+    [{ code: "profileLookupRateLimited" }],
   ) {}
 
 /** `429 platformRateLimited` */
@@ -227,6 +352,78 @@ export class PlatformUnavailable
     [{ code: "platformUnavailable" }],
   ) {}
 
+/** `404 profileNotLinked` */
+export class ProfileNotLinked
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ Schema.TaggedError<ProfileNotLinked>()("ProfileNotLinked", {
+      code: Schema.Literal("profileNotLinked"),
+      message: Schema.String,
+      details: Details<null>(),
+      requestId: Schema.String,
+    }).pipe(Category.withNotFoundError),
+    [{ code: "profileNotLinked" }],
+  ) {}
+
+/** `422 lastProfile` */
+export class LastProfile
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ Schema.TaggedError<LastProfile>()("LastProfile", {
+      code: Schema.Literal("lastProfile"),
+      message: Schema.String,
+      details: Details<null>(),
+      requestId: Schema.String,
+    }).pipe(Category.withBadRequestError),
+    [{ code: "lastProfile" }],
+  ) {}
+
+/** `422 lastVisibleProfile` */
+export class LastVisibleProfile
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ Schema.TaggedError<LastVisibleProfile>()("LastVisibleProfile", {
+      code: Schema.Literal("lastVisibleProfile"),
+      message: Schema.String,
+      details: Details<null>(),
+      requestId: Schema.String,
+    }).pipe(Category.withBadRequestError),
+    [{ code: "lastVisibleProfile" }],
+  ) {}
+
+/** `422 profileHidden` */
+export class ProfileHidden
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ Schema.TaggedError<ProfileHidden>()("ProfileHidden", {
+      code: Schema.Literal("profileHidden"),
+      message: Schema.String,
+      details: Details<null>(),
+      requestId: Schema.String,
+    }).pipe(Category.withBadRequestError),
+    [{ code: "profileHidden" }],
+  ) {}
+
+/** `422 idempotencyKeyReused` */
+export class IdempotencyKeyReused
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ Schema.TaggedError<IdempotencyKeyReused>()("IdempotencyKeyReused", {
+      code: Schema.Literal("idempotencyKeyReused"),
+      message: Schema.String,
+      details: Details<null>(),
+      requestId: Schema.String,
+    }).pipe(Category.withBadRequestError),
+    [{ code: "idempotencyKeyReused" }],
+  ) {}
+
+/** `404 tagNotFound` */
+export class TagNotFound
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ Schema.TaggedError<TagNotFound>()("TagNotFound", {
+      code: Schema.Literal("tagNotFound"),
+      message: Schema.String,
+      details: Details<null>(),
+      requestId: Schema.String,
+    }).pipe(Category.withNotFoundError),
+    [{ code: "tagNotFound" }],
+  ) {}
+
 /** `403 memberRequired` */
 export class MemberRequired
   extends /*@__PURE__*/ T.applyErrorMatchers(
@@ -249,19 +446,6 @@ export class ViewNotFound
       requestId: Schema.String,
     }).pipe(Category.withNotFoundError),
     [{ code: "viewNotFound" }],
-  ) {}
-
-/** `503 searchUnavailable` */
-export class SearchUnavailable
-  extends /*@__PURE__*/ T.applyErrorMatchers(
-    /*@__PURE__*/ Schema.TaggedError<SearchUnavailable>()("SearchUnavailable", {
-      code: Schema.Literal("searchUnavailable"),
-      message: Schema.String,
-      details: Details<null>(),
-      requestId: Schema.String,
-      retryAfter: Schema.optional(DurationSchema),
-    }).pipe(Category.withServerError, Category.withRetryable()),
-    [{ code: "searchUnavailable" }],
   ) {}
 
 /** `404 threadNotFound` */
@@ -347,18 +531,6 @@ export class SendInProgress
       retryAfter: Schema.optional(DurationSchema),
     }).pipe(Category.withConflictError, Category.withRetryable()),
     [{ code: "sendInProgress" }],
-  ) {}
-
-/** `422 idempotencyKeyReused` */
-export class IdempotencyKeyReused
-  extends /*@__PURE__*/ T.applyErrorMatchers(
-    /*@__PURE__*/ Schema.TaggedError<IdempotencyKeyReused>()("IdempotencyKeyReused", {
-      code: Schema.Literal("idempotencyKeyReused"),
-      message: Schema.String,
-      details: Details<null>(),
-      requestId: Schema.String,
-    }).pipe(Category.withBadRequestError),
-    [{ code: "idempotencyKeyReused" }],
   ) {}
 
 /** `422 recipientUnavailable` */
@@ -458,6 +630,12 @@ export class StatusNotFound
   ) {}
 
 /** Errors any operation can fail with. */
-export const COMMON_ERRORS = [InvalidRequest, Unauthorized, RateLimited, Internal] as const;
+export const COMMON_ERRORS = [
+  InvalidRequest,
+  Unauthorized,
+  WorkspaceLocked,
+  RateLimited,
+  Internal,
+] as const;
 
 export type CommonError = InstanceType<(typeof COMMON_ERRORS)[number]>;

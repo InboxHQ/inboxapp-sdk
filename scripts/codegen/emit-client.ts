@@ -86,14 +86,13 @@ function emitOperations(sdk: Sdk): string {
 
 function emitErrors(sdk: Sdk): string {
   const classes = sdk.errors.map((error) => {
-    const details = memberType(sdk.model, error.details, types);
+    const details = error.details.map((detail) => memberType(sdk.model, detail, types)).join(" | ");
     return (
-      `/** \`${error.status} ${error.code}\` */\n` +
+      `/** \`${error.statuses.join("/")} ${error.code}\` */\n` +
       `export class ${error.name} extends ApiError<${JSON.stringify(error.code)}, ${details}> {\n` +
       `  override name = ${JSON.stringify(error.name)};\n}\n`
     );
   });
-  const names = (ids: string[]) => ids.map(shapeName);
   const retryable = sdk.errors.filter((error) => error.retryable);
 
   return [
@@ -119,11 +118,11 @@ function emitErrors(sdk: Sdk): string {
     "} as const;",
     "",
     "/** Errors any operation can fail with. */",
-    `export type CommonError = ${names(sdk.commonErrors).join(" | ") || "never"};`,
+    `export type CommonError = ${sdk.commonErrors.join(" | ") || "never"};`,
     "",
     ...sdk.operations.map(
       (operation) =>
-        `export type ${operation.name}Error = ${[...names(operation.errors), "CommonError"].join(" | ")};\n`,
+        `export type ${operation.name}Error = ${[...operation.errors, "CommonError"].join(" | ")};\n`,
     ),
   ].join("\n");
 }
